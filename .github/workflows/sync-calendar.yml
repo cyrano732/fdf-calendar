@@ -1,0 +1,63 @@
+name: Sync FDF Calendars
+
+on:
+  schedule:
+    - cron: '*/30 * * * *' # Runs every 30 minutes
+  workflow_dispatch:       # Allows manual runs in the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download ICS feeds
+        env:
+          VAEBNER_ICS_URL: ${{ secrets.VAEBNER_ICS_URL }}
+          ORESTAD_ICS_URL: https://medlem.fdf.dk/ical?orgs=4124
+          DANMARK_ICS_URL: https://medlem.fdf.dk/ical?orgs=1
+        run: |
+          mkdir -p data
+
+          fetch_feed() {
+            local name="$1"
+            local url="$2"
+            if [ -z "$url" ]; then
+              echo "Skipping $name (secret URL not set)"
+              return 0
+            fi
+            local tmp
+            tmp="$(mktemp)"
+            if curl -fsSL --max-time 25 --retry 2 "$url" -o "$tmp" && grep -qi "BEGIN:VCALENDAR" "$tmp"; then
+              chmod 644 "$tmp"
+              mv "$tmp" "data/${name}.ics"
+              echo "Updated data/${name}.ics"
+            else
+              echo "Warning: Failed to fetch valid ICS for $name — keeping previous file if present."
+              rm -f "$tmp"
+            fi
+          }
+
+          fetch_feed "vaebner" "$VAEBNER_ICS_URL"
+          fetch_feed "orestad" "$ORESTAD_ICS_URL"
+          fetch_feed "danmark" "$DANMARK_ICS_URL"
+
+          if ls data/*.ics >/dev/null 2>&1; then
+            date -u +"{\"updatedAt\":\"%Y-%m-%dT%H:%M:%SZ\"}" > data/updated.json
+          fi
+
+      - name: Commit updated calendars
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Update FDF calendar feeds"
+            git push
+          fi
