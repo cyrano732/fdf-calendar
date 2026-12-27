@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FDF Combined Calendar</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .icon {
+            flex-shrink: 0;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .icon-brand { width: 24px; height: 24px; color: #2563eb; }
+        .icon-sm    { width: 14px; height: 14px; }
+        .icon-meta  { width: 15px; height: 15px; color: #9ca3af; margin-top: 2px; }
+        .icon-error { width: 20px; height: 20px; color: #ef4444; margin-top: 2px; }
+        .icon-warn  { width: 18px; height: 18px; color: #d97706; margin-top: 1px; }
+        .icon-xl    { width: 56px; height: 56px; color: #cbd5e1; margin-bottom: 12px; }
+
+        /* Header */
+        .site-header {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-inner {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .header-inner {
+                flex-direction: row;
+                padding: 16px 24px;
+            }
+        }
+
+        .site-title {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .refresh-btn {
+            appearance: none;
+            background: #ffffff;
+            color: #374151;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        .refresh-btn:hover {
+            background: #f3f4f6;
+            color: #111827;
+            border-color: #9ca3af;
+        }
+
+        .refresh-btn:disabled {
+            opacity: 0.55;
+            cursor: wait;
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 9999px;
+            white-space: nowrap;
+        }
+
+        .status--info  { background: #dbeafe; color: #1e40af; }
+        .status--ok    { background: #dcfce7; color: #166534; }
+        .status--warn  { background: #fef3c7; color: #92400e; }
+        .status--error { background: #fee2e2; color: #991b1b; }
+
+        /* Main container */
+        .main-container {
+            flex: 1 0 auto;
+            width: 100%;
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 20px 16px 32px 16px;
+        }
+
+        @media (min-width: 640px) {
+            .main-container {
+                padding: 28px 24px 40px 24px;
+            }
+        }
+
+        /* Interactive filter legend pills */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        @media (min-width: 640px) {
+            .legend {
+                justify-content: flex-start;
+            }
+        }
+
+        .pill {
+            appearance: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: inherit;
+            line-height: 1.25;
+            border: 1px solid transparent;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.18s ease;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .pill:hover {
+            opacity: 0.88;
+        }
+
+        .pill:focus-visible,
+        .refresh-btn:focus-visible,
+        .retry-btn:focus-visible,
+        .readmore-btn:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+
+        .pill-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .theme-blue {
+            background: #dbeafe;
+            color: #1e40af;
+            border-color: #bfdbfe;
+        }
+        .theme-blue .pill-dot { background: #3b82f6; }
+
+        .theme-emerald {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #a7f3d0;
+        }
+        .theme-emerald .pill-dot { background: #10b981; }
+
+        .theme-red {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+        .theme-red .pill-dot { background: #ef4444; }
+
+        .pill.is-inactive {
+            background: #e5e7eb;
+            color: #6b7280;
+            border-color: #d1d5db;
+            text-decoration: line-through;
+            box-shadow: none;
+            opacity: 0.72;
+        }
+        .pill.is-inactive .pill-dot { background: #9ca3af; }
+        .pill.is-inactive:hover { opacity: 0.9; }
+
+        /* Warning banner */
+        .warning-banner {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            color: #92400e;
+            font-size: 0.875rem;
+        }
+
+        @media (min-width: 640px) {
+            .warning-banner {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .warning-text {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .retry-btn {
+            appearance: none;
+            background: transparent;
+            color: #78350f;
+            border: 1px solid #fbbf24;
+            border-radius: 8px;
+            padding: 5px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            white-space: nowrap;
+            align-self: flex-start;
+        }
+
+        @media (min-width: 640px) {
+            .retry-btn { align-self: center; }
+        }
+
+        .retry-btn:hover { background: #fef3c7; }
+
+        /* Loading state */
+        .loading-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 64px 16px;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e5e7eb;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: fdf-spin 0.9s linear infinite;
+            margin-bottom: 14px;
+        }
+
+        @keyframes fdf-spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #6b7280;
+        }
+
+        /* Error state */
+        .error-state {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: #fef2f2;
+            border-left: 4px solid #ef4444;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+        }
+
+        .error-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #991b1b;
+            margin-bottom: 4px;
+        }
+
+        .error-msg {
+            font-size: 0.85rem;
+            color: #b91c1c;
+        }
+
+        /* Empty state */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 64px 16px;
+            text-align: center;
+        }
+
+        .empty-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #111827;
+            margin: 0 0 4px 0;
+        }
+
+        .empty-desc {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        /* Events list */
+        .events-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .month-heading {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #374151;
+            margin: 18px 0 2px 0;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #d1d5db;
+            text-transform: capitalize;
+        }
+
+        .month-heading:first-child {
+            margin-top: 0;
+        }
+
+        .event-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border-left: 4px solid #3b82f6;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .event-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 16px -4px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+        }
+
+        .card--blue    { border-left-color: #3b82f6; }
+        .card--emerald { border-left-color: #10b981; }
+        .card--red     { border-left-color: #ef4444; }
+
+        @media (min-width: 720px) {
+            .event-card { flex-direction: row; }
+        }
+
+        .date-box {
+            background: #f9fafb;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        @media (min-width: 720px) {
+            .date-box {
+                width: 124px;
+                flex-shrink: 0;
+                flex-direction: column;
+                justify-content: center;
+                border-bottom: none;
+                border-right: 1px solid #f3f4f6;
+                text-align: center;
+                padding: 16px 12px;
+                gap: 0;
+            }
+        }
+
+        .date-group {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        @media (min-width: 720px) {
+            .date-group {
+                flex-direction: column;
+                align-items: center;
+                gap: 2px;
+            }
+        }
+
+        .date-month {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #ef4444;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .date-day {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #1f2937;
+            line-height: 1.1;
+        }
+
+        @media (min-width: 720px) {
+            .date-day { font-size: 1.9rem; }
+        }
+
+        .date-weekday {
+            display: none;
+            font-size: 0.72rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        @media (min-width: 720px) {
+            .date-weekday { display: block; }
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .badge-mobile  { display: inline-flex; }
+        .badge-desktop { display: none; }
+
+        @media (min-width: 720px) {
+            .badge-mobile  { display: none; }
+            .badge-desktop { display: inline-flex; }
+        }
+
+        .event-body {
+            padding: 16px;
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        @media (min-width: 720px) {
+            .event-body { padding: 18px 20px; }
+        }
+
+        .body-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .event-title {
+            margin: 0;
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #111827;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+
+        .meta-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 0.875rem;
+            color: #4b5563;
+            margin-bottom: 6px;
+            overflow-wrap: anywhere;
+        }
+
+        .meta-row--time {
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .event-desc {
+            margin-top: 10px;
+            background: #f9fafb;
+            border: 1px solid #f3f4f6;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.85rem;
+            color: #4b5563;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .readmore-btn {
+            appearance: none;
+            background: transparent;
+            border: none;
+            padding: 4px 0 0 0;
+            margin: 0;
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: inherit;
+            color: #2563eb;
+            cursor: pointer;
+            display: block;
+        }
+
+        .readmore-btn:hover { text-decoration: underline; }
+
+        /* Footer */
+        .site-footer {
+            background: #ffffff;
+            border-top: 1px solid #e5e7eb;
+            margin-top: auto;
+            padding: 18px 16px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <h1 class="site-title">
+                <svg class="icon icon-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>FDF Calendar</span>
+            </h1>
+            <div class="controls">
+                <button type="button" id="refresh-btn" class="refresh-btn" aria-label="Refresh calendars">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                        <path d="M21 3v5h-5"></path>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+                <div id="status-badge" class="status-badge status--info">Initializing...</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div id="legend-container" class="legend" aria-label="Filter calendars"></div>
+
+        <div id="warning-banner" class="warning-banner hidden"></div>
+
+        <div id="loading-state" class="loading-state">
+            <div class="spinner" aria-hidden="true"></div>
+            <p class="loading-text">Loading events from all calendars...</p>
+        </div>
+
+        <div id="error-state" class="error-state hidden" role="alert">
+            <svg class="icon icon-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <div>
+                <div class="error-title">Error loading calendars</div>
+                <div id="error-message" class="error-msg"></div>
+            </div>
+        </div>
+
+        <div id="events-container" class="events-list hidden"></div>
+
+        <div id="empty-state" class="empty-state hidden">
+            <svg class="icon icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+                <line x1="9" y1="14" x2="15" y2="20"></line>
+                <line x1="15" y1="14" x2="9" y2="20"></line>
+            </svg>
+            <h3 id="empty-title" class="empty-title">No upcoming events found</h3>
+            <p id="empty-desc" class="empty-desc">Check back later for new activities.</p>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        Combined calendar from FDF Ørestad Væbner &amp; Seniorvæbner, FDF Ørestad, and FDF Danmark.
+    </footer>
+
+    <script>
+        (function () {
+            // Static ICS snapshots synced automatically by GitHub Actions (zero CORS proxies).
+            // Keeping feeds on the same origin ensures adblockers never block them and
+            // your private Google Calendar URL stays hidden inside GitHub Repository Secrets.
+            const CALENDARS = [
+                { id: 'vaebner', name: 'Væbner & Seniorvæbner', theme: 'blue',    file: './data/vaebner.ics' },
+                { id: 'orestad', name: 'FDF Ørestad',           theme: 'emerald', file: './data/orestad.ics' },
+                { id: 'danmark', name: 'FDF Danmark',           theme: 'red',     file: './data/danmark.ics' }
+            ];
+            const UPDATED_META_FILE = './data/updated.json';
+
+            const ICON_CLOCK = '<svg class="icon icon-meta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
+            const ICON_PIN   = '<svg class="icon icon-meta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>';
+            const ICON_WARN  = '<svg class="icon icon-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+
+            const statusBadge     = document.getElementById('status-badge');
+            const legendContainer = document.getElementById('legend-container');
+            const warningBanner   = document.getElementById('warning-banner');
+            const loadingState    = document.getElementById('loading-state');
+            const errorState      = document.getElementById('error-state');
+            const errorMessage    = document.getElementById('error-message');
+            const eventsContainer = document.getElementById('events-container');
+            const emptyState      = document.getElementById('empty-state');
+            const emptyTitle      = document.getElementById('empty-title');
+            const emptyDesc       = document.getElementById('empty-desc');
+            const refreshBtn      = document.getElementById('refresh-btn');
+
+            let allEvents = [];
+            const activeCalendarIds = new Set(CALENDARS.map(function (c) { return c.id; }));
+
+            refreshBtn.addEventListener('click', function () {
+                loadCalendars(true);
+            });
+
+            function setStatus(text, type) {
+                statusBadge.textContent = text;
+                statusBadge.className = 'status-badge status--' + type;
+            }
+
+            function renderLegend() {
+                legendContainer.innerHTML = '';
+                CALENDARS.forEach(function (cal) {
+                    const isActive = activeCalendarIds.has(cal.id);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                    btn.title = isActive
+                        ? 'Click to hide ' + cal.name + ' events'
+                        : 'Click to show ' + cal.name + ' events';
+                    btn.className = 'pill theme-' + cal.theme + (isActive ? '' : ' is-inactive');
+
+                    const dot = document.createElement('span');
+                    dot.className = 'pill-dot';
+                    btn.appendChild(dot);
+                    btn.appendChild(document.createTextNode(cal.name));
+
+                    btn.addEventListener('click', function () {
+                        if (activeCalendarIds.has(cal.id)) {
+                            activeCalendarIds.delete(cal.id);
+                        } else {
+                            activeCalendarIds.add(cal.id);
+                        }
+                        renderLegend();
+                        filterAndRenderEvents();
+                    });
+
+                    legendContainer.appendChild(btn);
+                });
+            }
+
+            async function fetchWithTimeout(url, options) {
+                const controller = new AbortController();
+                const timer = setTimeout(function () {
+                    controller.abort();
+                }, 12000);
+                try {
+                    const response = await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+                    clearTimeout(timer);
+                    return response;
+                } catch (err) {
+                    clearTimeout(timer);
+                    throw err;
+                }
+            }
+
+            async function fetchUpdatedTimestamp(cacheBuster) {
+                try {
+                    const url = cacheBuster ? UPDATED_META_FILE + '?t=' + cacheBuster : UPDATED_META_FILE;
+                    const res = await fetchWithTimeout(url, { cache: 'no-cache' });
+                    if (!res.ok) return null;
+                    const json = await res.json();
+                    if (json && json.updatedAt) {
+                        const parsed = new Date(json.updatedAt);
+                        if (!isNaN(parsed.getTime())) return parsed;
+                    }
+                } catch (_) {
+                    // Metadata file is optional
+                }
+                return null;
+            }
+
+            async function loadCalendars(forceRefresh) {
+                renderLegend();
+                loadingState.classList.remove('hidden');
+                eventsContainer.classList.add('hidden');
+                emptyState.classList.add('hidden');
+                errorState.classList.add('hidden');
+                warningBanner.classList.add('hidden');
+                refreshBtn.disabled = true;
+                setStatus(forceRefresh ? 'Refreshing...' : 'Loading...', 'info');
+
+                const cacheBuster = forceRefresh ? Date.now() : '';
+                let successCount = 0;
+                const failedNames = [];
+
+                try {
+                    const fetchOpts = { cache: forceRefresh ? 'no-store' : 'no-cache' };
+                    const [results, lastSynced] = await Promise.all([
+                        Promise.all(CALENDARS.map(async function (cal) {
+                            const url = cacheBuster ? cal.file + '?t=' + cacheBuster : cal.file;
+                            try {
+                                const res = await fetchWithTimeout(url, fetchOpts);
+                                if (!res.ok) {
+                                    throw new Error('HTTP ' + res.status);
+                                }
+                                const rawText = await res.text();
+                                const cleanText = rawText.replace(/^\uFEFF/, '').trim();
+                                if (!cleanText || cleanText.startsWith('<') || (cleanText.indexOf('BEGIN:VCALENDAR') === -1 && cleanText.indexOf('BEGIN:VEVENT') === -1)) {
+                                    throw new Error('Invalid iCalendar file.');
+                                }
+                                const parsed = parseICS(cleanText, cal);
+                                successCount++;
+                                return parsed;
+                            } catch (err) {
+                                console.warn('[FDF Calendar] Failed loading "' + cal.id + '":', err);
+                                failedNames.push(cal.name);
+                                return [];
+                            }
+                        })),
+                        fetchUpdatedTimestamp(cacheBuster)
+                    ]);
+
+                    if (successCount === 0) {
+                        throw new Error(
+                            'No calendar snapshots were found in ./data/. If you just set up GitHub Pages, open your repository Actions tab and run "Sync FDF Calendars" once.'
+                        );
+                    }
+
+                    if (failedNames.length > 0) {
+                        warningBanner.innerHTML = '';
+                        const textWrap = document.createElement('div');
+                        textWrap.className = 'warning-text';
+                        textWrap.innerHTML = ICON_WARN;
+
+                        const msgSpan = document.createElement('span');
+                        msgSpan.innerHTML = '<strong>Note:</strong> Could not load <strong>' + escapeHTML(failedNames.join(', ')) + '</strong>. Showing events from the available calendars.';
+                        textWrap.appendChild(msgSpan);
+
+                        const retryBtn = document.createElement('button');
+                        retryBtn.type = 'button';
+                        retryBtn.className = 'retry-btn';
+                        retryBtn.textContent = 'Retry';
+                        retryBtn.addEventListener('click', function () {
+                            loadCalendars(true);
+                        });
+
+                        warningBanner.appendChild(textWrap);
+                        warningBanner.appendChild(retryBtn);
+                        warningBanner.classList.remove('hidden');
+                    }
+
+                    let combined = results.reduce(function (acc, list) {
+                        return acc.concat(list);
+                    }, []);
+
+                    const todayStart = new Date();
+                    todayStart.setHours(0, 0, 0, 0);
+
+                    combined = combined.filter(function (ev) {
+                        return ev.isAllDay ? ev.endDate > todayStart : ev.endDate >= todayStart;
+                    });
+
+                    combined.sort(function (a, b) {
+                        return a.startDate - b.startDate;
+                    });
+
+                    allEvents = combined;
+                    filterAndRenderEvents();
+
+                    if (failedNames.length > 0) {
+                        setStatus('Partial Update', 'warn');
+                    } else if (lastSynced) {
+                        const isToday = isSameCalendarDay(lastSynced, new Date());
+                        const timeFmt = new Intl.DateTimeFormat('en-DK', {
+                            hour: '2-digit', minute: '2-digit', hour12: false
+                        });
+                        const label = isToday
+                            ? 'Synced ' + timeFmt.format(lastSynced)
+                            : 'Synced ' + new Intl.DateTimeFormat('en-DK', { day: 'numeric', month: 'short' }).format(lastSynced);
+                        setStatus(label, 'ok');
+                    } else {
+                        setStatus('Loaded', 'ok');
+                    }
+                } catch (err) {
+                    loadingState.classList.add('hidden');
+                    errorMessage.textContent = err.message;
+                    errorState.classList.remove('hidden');
+                    setStatus('Not Synced', 'error');
+                } finally {
+                    refreshBtn.disabled = false;
+                }
+            }
+
+            function filterAndRenderEvents() {
+                const filtered = allEvents.filter(function (ev) {
+                    return activeCalendarIds.has(ev.calendar.id);
+                });
+                renderEvents(filtered);
+            }
+
+            function renderEvents(events) {
+                loadingState.classList.add('hidden');
+
+                if (events.length === 0) {
+                    eventsContainer.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+                    if (activeCalendarIds.size === 0) {
+                        emptyTitle.textContent = 'All calendar filters disabled';
+                        emptyDesc.textContent = 'Click on a calendar tag above to show its events.';
+                    } else {
+                        emptyTitle.textContent = 'No upcoming events found';
+                        emptyDesc.textContent = 'Check back later for new activities.';
+                    }
+                    return;
+                }
+
+                emptyState.classList.add('hidden');
+                eventsContainer.classList.remove('hidden');
+                eventsContainer.innerHTML = '';
+
+                const dateFmt = new Intl.DateTimeFormat('en-DK', {
+                    weekday: 'short', month: 'short', day: 'numeric'
+                });
+                const timeFmt = new Intl.DateTimeFormat('en-DK', {
+                    hour: '2-digit', minute: '2-digit', hour12: false
+                });
+
+                let currentMonthYear = '';
+
+                events.forEach(function (ev) {
+                    const monthYear = ev.startDate.toLocaleString('en-DK', {
+                        month: 'long', year: 'numeric'
+                    });
+
+                    if (monthYear !== currentMonthYear) {
+                        currentMonthYear = monthYear;
+                        const heading = document.createElement('h2');
+                        heading.className = 'month-heading';
+                        heading.textContent = currentMonthYear;
+                        eventsContainer.appendChild(heading);
+                    }
+
+                    const timeString = formatEventTime(ev, dateFmt, timeFmt);
+
+                    const card = document.createElement('div');
+                    card.className = 'event-card card--' + ev.calendar.theme;
+
+                    const dateBox = document.createElement('div');
+                    dateBox.className = 'date-box';
+
+                    const monthShort = ev.startDate.toLocaleString('en-DK', { month: 'short' }).toUpperCase();
+                    const dayNum     = ev.startDate.getDate();
+                    const weekday    = ev.startDate.toLocaleString('en-DK', { weekday: 'short' });
+
+                    dateBox.innerHTML =
+                        '<div class="date-group">' +
+                            '<span class="date-month">' + escapeHTML(monthShort) + '</span>' +
+                            '<span class="date-day">' + escapeHTML(String(dayNum)) + '</span>' +
+                            '<span class="date-weekday">' + escapeHTML(weekday) + '</span>' +
+                        '</div>' +
+                        '<span class="badge badge-mobile theme-' + ev.calendar.theme + '">' +
+                            escapeHTML(ev.calendar.name) +
+                        '</span>';
+
+                    const body = document.createElement('div');
+                    body.className = 'event-body';
+
+                    const topRow = document.createElement('div');
+                    topRow.className = 'body-top';
+
+                    const titleEl = document.createElement('h3');
+                    titleEl.className = 'event-title';
+                    titleEl.textContent = ev.title;
+
+                    const desktopBadge = document.createElement('span');
+                    desktopBadge.className = 'badge badge-desktop theme-' + ev.calendar.theme;
+                    desktopBadge.textContent = ev.calendar.name;
+
+                    topRow.appendChild(titleEl);
+                    topRow.appendChild(desktopBadge);
+                    body.appendChild(topRow);
+
+                    const timeRow = document.createElement('div');
+                    timeRow.className = 'meta-row meta-row--time';
+                    timeRow.innerHTML = ICON_CLOCK + '<span>' + escapeHTML(timeString) + '</span>';
+                    body.appendChild(timeRow);
+
+                    if (ev.location) {
+                        const locRow = document.createElement('div');
+                        locRow.className = 'meta-row';
+                        locRow.innerHTML = ICON_PIN + '<span>' + escapeHTML(ev.location) + '</span>';
+                        body.appendChild(locRow);
+                    }
+
+                    if (ev.description) {
+                        const descBox = document.createElement('div');
+                        descBox.className = 'event-desc';
+
+                        if (ev.description.length > 150) {
+                            const truncated = ev.description.substring(0, 150) + '...';
+                            let expanded = false;
+
+                            const textNode = document.createElement('span');
+                            textNode.textContent = truncated;
+
+                            const toggleBtn = document.createElement('button');
+                            toggleBtn.type = 'button';
+                            toggleBtn.className = 'readmore-btn';
+                            toggleBtn.textContent = 'Read more';
+                            toggleBtn.addEventListener('click', function () {
+                                expanded = !expanded;
+                                textNode.textContent = expanded ? ev.description : truncated;
+                                toggleBtn.textContent = expanded ? 'Show less' : 'Read more';
+                            });
+
+                            descBox.appendChild(textNode);
+                            descBox.appendChild(toggleBtn);
+                        } else {
+                            descBox.textContent = ev.description;
+                        }
+
+                        body.appendChild(descBox);
+                    }
+
+                    card.appendChild(dateBox);
+                    card.appendChild(body);
+                    eventsContainer.appendChild(card);
+                });
+            }
+
+            function formatEventTime(ev, dateFmt, timeFmt) {
+                if (ev.isAllDay) {
+                    const endDisplay = new Date(ev.endDate);
+                    endDisplay.setDate(endDisplay.getDate() - 1);
+                    if (!isSameCalendarDay(ev.startDate, endDisplay) && endDisplay > ev.startDate) {
+                        return dateFmt.format(ev.startDate) + ' – ' + dateFmt.format(endDisplay);
+                    }
+                    return 'All Day';
+                }
+
+                if (!isSameCalendarDay(ev.startDate, ev.endDate) && ev.endDate > ev.startDate) {
+                    return dateFmt.format(ev.startDate) + ', ' + timeFmt.format(ev.startDate) +
+                        ' – ' + dateFmt.format(ev.endDate) + ', ' + timeFmt.format(ev.endDate);
+                }
+
+                return timeFmt.format(ev.startDate) + ' – ' + timeFmt.format(ev.endDate);
+            }
+
+            function isSameCalendarDay(a, b) {
+                return a.getFullYear() === b.getFullYear() &&
+                    a.getMonth() === b.getMonth() &&
+                    a.getDate() === b.getDate();
+            }
+
+            function parseICS(icsString, calendarContext) {
+                const events = [];
+                const unfolded = icsString.replace(/\r?\n[ \t]/g, '');
+                const blocks = unfolded.split('BEGIN:VEVENT');
+
+                for (let i = 1; i < blocks.length; i++) {
+                    const block = blocks[i];
+                    if (block.indexOf('END:VEVENT') === -1) continue;
+
+                    const status = extractField(block, 'STATUS');
+                    if (status && status.toUpperCase() === 'CANCELLED') continue;
+
+                    const summary     = extractField(block, 'SUMMARY');
+                    const dtStartStr  = extractField(block, 'DTSTART');
+                    const dtEndStr    = extractField(block, 'DTEND');
+                    const location    = extractField(block, 'LOCATION');
+                    const description = extractField(block, 'DESCRIPTION');
+
+                    if (!summary || !dtStartStr) continue;
+
+                    const startParsed = parseICSDate(dtStartStr);
+                    if (!startParsed) continue;
+
+                    const endParsed = dtEndStr ? parseICSDate(dtEndStr) : null;
+                    const endDate = endParsed ? endParsed.date : new Date(startParsed.date);
+
+                    if (!endParsed && startParsed.isAllDay) {
+                        endDate.setDate(endDate.getDate() + 1);
+                    }
+
+                    events.push({
+                        title: summary,
+                        startDate: startParsed.date,
+                        endDate: endDate,
+                        isAllDay: startParsed.isAllDay,
+                        location: location || '',
+                        description: description || '',
+                        calendar: calendarContext
+                    });
+                }
+
+                return events;
+            }
+
+            function extractField(eventStr, fieldName) {
+                const regex = new RegExp('^' + fieldName + '(?:;[^:]*)?:(.*)$', 'im');
+                const match = eventStr.match(regex);
+                if (!match) return null;
+
+                return match[1].trim().replace(/\\([nN,;\\])/g, function (_, ch) {
+                    if (ch === 'n' || ch === 'N') return '\n';
+                    return ch;
+                });
+            }
+
+            function parseICSDate(icsDateStr) {
+                if (!icsDateStr) return null;
+                const clean = icsDateStr.trim();
+
+                const dtMatch = clean.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)?$/i);
+                if (dtMatch) {
+                    const year  = +dtMatch[1];
+                    const month = +dtMatch[2];
+                    const day   = +dtMatch[3];
+                    const hour  = +dtMatch[4];
+                    const min   = +dtMatch[5];
+                    const sec   = +dtMatch[6];
+                    const isUTC = dtMatch[7] && dtMatch[7].toUpperCase() === 'Z';
+
+                    return {
+                        date: isUTC
+                            ? new Date(Date.UTC(year, month - 1, day, hour, min, sec))
+                            : new Date(year, month - 1, day, hour, min, sec),
+                        isAllDay: false
+                    };
+                }
+
+                const dateMatch = clean.match(/^(\d{4})(\d{2})(\d{2})$/);
+                if (dateMatch) {
+                    return {
+                        date: new Date(+dateMatch[1], +dateMatch[2] - 1, +dateMatch[3]),
+                        isAllDay: true
+                    };
+                }
+
+                return null;
+            }
+
+            function escapeHTML(str) {
+                if (!str) return '';
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function () { loadCalendars(false); });
+            } else {
+                loadCalendars(false);
+            }
+        })();
+    </script>
+</body>
+</html>
