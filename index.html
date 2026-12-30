@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
     <title>FDF Combined Calendar</title>
     <link rel="alternate" type="application/json+oembed" href="https://cyrano732.github.io/fdf-calendar/oembed.json" title="FDF Combined Calendar">
     <style>
@@ -137,12 +138,29 @@
             width: 100%;
             max-width: none;
             margin: 0 auto;
-            padding: 20px 16px 32px 16px;
+            padding: 16px 12px 32px 12px;
         }
 
         @media (min-width: 640px) {
             .main-container {
                 padding: 24px 24px 36px 24px;
+            }
+        }
+
+        /* Toolbar row: legend filter pills + Calendar/List view toggle */
+        .toolbar-row {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        @media (min-width: 640px) {
+            .toolbar-row {
+                flex-direction: row;
+                align-items: center;
             }
         }
 
@@ -152,7 +170,7 @@
             flex-wrap: wrap;
             gap: 10px;
             justify-content: center;
-            margin-bottom: 24px;
+            margin-bottom: 0;
         }
 
         @media (min-width: 640px) {
@@ -161,6 +179,468 @@
             }
         }
 
+        /* View switcher (Calendar / List) */
+        .view-toggle {
+            display: inline-flex;
+            align-items: center;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 3px;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+
+        .view-btn {
+            appearance: none;
+            border: none;
+            background: transparent;
+            color: #4b5563;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .view-btn:hover {
+            color: #111827;
+        }
+
+        .view-btn.is-active {
+            background: #ffffff;
+            color: #1d4ed8;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        }
+
+        .view-btn:focus-visible,
+        .cal-nav-btn:focus-visible,
+        .cal-today-btn:focus-visible,
+        .cal-cell:focus-visible,
+        .cal-chip:focus-visible,
+        .next-event-btn:focus-visible,
+        .pill:focus-visible,
+        .refresh-btn:focus-visible,
+        .retry-btn:focus-visible,
+        .readmore-btn:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+            z-index: 2;
+        }
+
+        /* Calendar month grid view */
+        .calendar-view {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+        @media (min-width: 640px) {
+            .cal-nav {
+                padding: 12px 16px;
+            }
+        }
+
+        .cal-nav-left,
+        .cal-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .cal-nav-title {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #111827;
+            text-align: center;
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        @media (min-width: 640px) {
+            .cal-nav-title {
+                font-size: 1.25rem;
+            }
+        }
+
+        .cal-nav-btn {
+            appearance: none;
+            width: 36px;
+            height: 36px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #374151;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .cal-nav-btn:hover {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+            color: #111827;
+        }
+
+        .cal-today-btn {
+            appearance: none;
+            height: 36px;
+            padding: 0 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #374151;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .cal-today-btn:hover {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+            color: #111827;
+        }
+
+        .cal-filter-notice {
+            background: #f9fafb;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            color: #4b5563;
+            text-align: center;
+        }
+
+        .cal-grid-wrap {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .cal-weekdays,
+        .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 1px;
+        }
+
+        .cal-weekdays {
+            background: #e5e7eb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .cal-weekday {
+            background: #f9fafb;
+            padding: 9px 4px;
+            text-align: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .wd-full  { display: none; }
+        .wd-short { display: inline; }
+
+        @media (min-width: 480px) {
+            .wd-full  { display: inline; }
+            .wd-short { display: none; }
+        }
+
+        .cal-cell {
+            appearance: none;
+            border: none;
+            margin: 0;
+            background: #ffffff;
+            color: #1f2937;
+            font-family: inherit;
+            text-align: left;
+            padding: 6px 4px;
+            min-height: 54px;
+            min-width: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            position: relative;
+            transition: background-color 0.14s ease;
+        }
+
+        @media (min-width: 720px) {
+            .cal-cell {
+                padding: 8px;
+                min-height: 112px;
+                align-items: stretch;
+                gap: 5px;
+            }
+        }
+
+        .cal-cell:hover {
+            background: #f8fafc;
+        }
+
+        .cal-cell.is-outside {
+            background: #f9fafb;
+            color: #9ca3af;
+        }
+
+        .cal-cell.is-outside:hover {
+            background: #f3f4f6;
+        }
+
+        .cal-cell.is-selected {
+            background: #eff6ff;
+            box-shadow: inset 0 0 0 2px #2563eb;
+            z-index: 1;
+        }
+
+        .cal-day-head {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        @media (min-width: 720px) {
+            .cal-day-head {
+                justify-content: flex-end;
+            }
+        }
+
+        .cal-day-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 26px;
+            height: 26px;
+            padding: 0 5px;
+            border-radius: 9999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        .cal-cell.is-today .cal-day-num {
+            background: #2563eb;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        /* Mobile indicator dots */
+        .cal-dots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: nowrap;
+            gap: 3px;
+            min-height: 10px;
+        }
+
+        .cal-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .cal-dot--blue    { background: #3b82f6; }
+        .cal-dot--emerald { background: #10b981; }
+        .cal-dot--red     { background: #ef4444; }
+        .cal-dot.is-past  { opacity: 0.45; }
+
+        .cal-dot-more {
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: #6b7280;
+            line-height: 1;
+        }
+
+        /* Desktop event chips inside day cells */
+        .cal-chips {
+            display: none;
+            flex-direction: column;
+            gap: 3px;
+            width: 100%;
+            min-width: 0;
+        }
+
+        @media (min-width: 720px) {
+            .cal-dots  { display: none; }
+            .cal-chips { display: flex; }
+        }
+
+        .cal-chip {
+            appearance: none;
+            border: 1px solid transparent;
+            border-left-width: 3px;
+            border-radius: 5px;
+            padding: 2px 5px;
+            font-family: inherit;
+            font-size: 0.7rem;
+            font-weight: 600;
+            line-height: 1.3;
+            text-align: left;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: opacity 0.14s ease, filter 0.14s ease;
+        }
+
+        .cal-chip:hover {
+            filter: brightness(0.95);
+        }
+
+        .cal-chip--blue {
+            background: #dbeafe;
+            color: #1e40af;
+            border-color: #bfdbfe;
+            border-left-color: #3b82f6;
+        }
+
+        .cal-chip--emerald {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #a7f3d0;
+            border-left-color: #10b981;
+        }
+
+        .cal-chip--red {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fecaca;
+            border-left-color: #ef4444;
+        }
+
+        .cal-chip.is-past,
+        .cal-cell.is-outside .cal-chip {
+            opacity: 0.58;
+        }
+
+        .cal-chip-time {
+            font-variant-numeric: tabular-nums;
+            margin-right: 3px;
+            opacity: 0.9;
+        }
+
+        .cal-chip-more {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #4b5563;
+            padding: 1px 4px;
+            line-height: 1.2;
+        }
+
+        /* Selected day details panel beneath calendar grid */
+        .day-detail {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        @media (min-width: 640px) {
+            .day-detail {
+                padding: 20px;
+            }
+        }
+
+        .day-detail-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .day-detail-title {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .day-detail-count {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #4b5563;
+            background: #e5e7eb;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            white-space: nowrap;
+        }
+
+        .day-detail-events {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .day-detail-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+            color: #6b7280;
+            font-size: 0.9rem;
+            padding: 4px 0;
+        }
+
+        .next-event-btn {
+            appearance: none;
+            background: #ffffff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .next-event-btn:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        /* Legend pills */
         .pill {
             appearance: none;
             display: inline-flex;
@@ -181,14 +661,6 @@
 
         .pill:hover {
             opacity: 0.88;
-        }
-
-        .pill:focus-visible,
-        .refresh-btn:focus-visible,
-        .retry-btn:focus-visible,
-        .readmore-btn:focus-visible {
-            outline: 2px solid #2563eb;
-            outline-offset: 2px;
         }
 
         .pill-dot {
@@ -603,7 +1075,31 @@
     </header>
 
     <main class="main-container">
-        <div id="legend-container" class="legend" aria-label="Filter calendars"></div>
+        <div class="toolbar-row">
+            <div id="legend-container" class="legend" aria-label="Filter calendars"></div>
+            <div class="view-toggle" role="group" aria-label="Display mode">
+                <button type="button" id="view-btn-calendar" class="view-btn is-active" aria-pressed="true">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span>Calendar</span>
+                </button>
+                <button type="button" id="view-btn-list" class="view-btn" aria-pressed="false">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="8" y1="6" x2="21" y2="6"></line>
+                        <line x1="8" y1="12" x2="21" y2="12"></line>
+                        <line x1="8" y1="18" x2="21" y2="18"></line>
+                        <circle cx="4" cy="6" r="1"></circle>
+                        <circle cx="4" cy="12" r="1"></circle>
+                        <circle cx="4" cy="18" r="1"></circle>
+                    </svg>
+                    <span>List</span>
+                </button>
+            </div>
+        </div>
 
         <div id="warning-banner" class="warning-banner hidden"></div>
 
@@ -623,6 +1119,8 @@
                 <div id="error-message" class="error-msg"></div>
             </div>
         </div>
+
+        <div id="calendar-view" class="calendar-view hidden"></div>
 
         <div id="events-container" class="events-list hidden"></div>
 
@@ -671,12 +1169,28 @@
             const emptyTitle      = document.getElementById('empty-title');
             const emptyDesc       = document.getElementById('empty-desc');
             const refreshBtn      = document.getElementById('refresh-btn');
+            const viewBtnCal      = document.getElementById('view-btn-calendar');
+            const viewBtnList     = document.getElementById('view-btn-list');
+            const calendarView    = document.getElementById('calendar-view');
 
+            const initialToday = new Date();
             let allEvents = [];
+            let currentView = 'calendar';
+            let calViewYear = initialToday.getFullYear();
+            let calViewMonth = initialToday.getMonth();
+            let selectedDateKey = toDateKey(initialToday);
             const activeCalendarIds = new Set(CALENDARS.map(function (c) { return c.id; }));
 
             refreshBtn.addEventListener('click', function () {
                 loadCalendars(true);
+            });
+
+            viewBtnCal.addEventListener('click', function () {
+                setView('calendar');
+            });
+
+            viewBtnList.addEventListener('click', function () {
+                setView('list');
             });
 
             function setStatus(text, type) {
@@ -719,14 +1233,28 @@
                 const controller = new AbortController();
                 const timer = setTimeout(function () {
                     controller.abort();
-                }, 12000);
+                }, 15000);
                 try {
-                    const response = await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+                    const opts = Object.assign({}, options, { signal: controller.signal });
+                    const response = await fetch(url, opts);
                     clearTimeout(timer);
                     return response;
                 } catch (err) {
                     clearTimeout(timer);
                     throw err;
+                }
+            }
+
+            function setView(view) {
+                if (currentView === view) return;
+                currentView = view;
+                const isCal = view === 'calendar';
+                viewBtnCal.classList.toggle('is-active', isCal);
+                viewBtnCal.setAttribute('aria-pressed', isCal ? 'true' : 'false');
+                viewBtnList.classList.toggle('is-active', !isCal);
+                viewBtnList.setAttribute('aria-pressed', !isCal ? 'true' : 'false');
+                if (loadingState.classList.contains('hidden') && errorState.classList.contains('hidden')) {
+                    filterAndRenderEvents();
                 }
             }
 
@@ -749,6 +1277,7 @@
             async function loadCalendars(forceRefresh) {
                 renderLegend();
                 loadingState.classList.remove('hidden');
+                calendarView.classList.add('hidden');
                 eventsContainer.classList.add('hidden');
                 emptyState.classList.add('hidden');
                 errorState.classList.add('hidden');
@@ -816,17 +1345,12 @@
                         warningBanner.classList.remove('hidden');
                     }
 
-                    let combined = results.reduce(function (acc, list) {
+                    const combined = results.reduce(function (acc, list) {
                         return acc.concat(list);
                     }, []);
 
-                    const todayStart = new Date();
-                    todayStart.setHours(0, 0, 0, 0);
-
-                    combined = combined.filter(function (ev) {
-                        return ev.isAllDay ? ev.endDate > todayStart : ev.endDate >= todayStart;
-                    });
-
+                    // Keep full parsed list so Calendar view can display earlier days in the month.
+                    // List view filters to upcoming events inside filterAndRenderEvents().
                     combined.sort(function (a, b) {
                         return a.startDate - b.startDate;
                     });
@@ -850,6 +1374,8 @@
                     }
                 } catch (err) {
                     loadingState.classList.add('hidden');
+                    calendarView.classList.add('hidden');
+                    eventsContainer.classList.add('hidden');
                     errorMessage.textContent = err.message;
                     errorState.classList.remove('hidden');
                     setStatus('Not Synced', 'error');
@@ -859,14 +1385,412 @@
             }
 
             function filterAndRenderEvents() {
-                const filtered = allEvents.filter(function (ev) {
+                const activeEvents = allEvents.filter(function (ev) {
                     return activeCalendarIds.has(ev.calendar.id);
                 });
-                renderEvents(filtered);
+
+                if (currentView === 'calendar') {
+                    renderCalendarView(activeEvents);
+                } else {
+                    const todayStart = startOfLocalDay(new Date());
+                    const upcoming = activeEvents.filter(function (ev) {
+                        return isUpcomingEvent(ev, todayStart);
+                    });
+                    renderEvents(upcoming);
+                }
+            }
+
+            function isUpcomingEvent(ev, todayStart) {
+                return ev.isAllDay ? ev.endDate > todayStart : ev.endDate >= todayStart;
+            }
+
+            function startOfLocalDay(d) {
+                return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            }
+
+            function toDateKey(d) {
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return y + '-' + m + '-' + day;
+            }
+
+            function parseDateKey(key) {
+                const parts = key.split('-');
+                return new Date(+parts[0], +parts[1] - 1, +parts[2]);
+            }
+
+            function getEventSpanDays(ev) {
+                const startDay = startOfLocalDay(ev.startDate);
+                let endDay;
+
+                if (ev.isAllDay) {
+                    // RFC 5545 DTEND for all-day events is exclusive
+                    endDay = new Date(ev.endDate.getFullYear(), ev.endDate.getMonth(), ev.endDate.getDate() - 1);
+                } else if (ev.endDate <= ev.startDate) {
+                    endDay = startDay;
+                } else if (
+                    ev.endDate.getHours() === 0 &&
+                    ev.endDate.getMinutes() === 0 &&
+                    ev.endDate.getSeconds() === 0 &&
+                    ev.endDate > startDay
+                ) {
+                    // Avoid spilling an event ending exactly at midnight onto the next day
+                    endDay = new Date(ev.endDate.getFullYear(), ev.endDate.getMonth(), ev.endDate.getDate() - 1);
+                } else {
+                    endDay = startOfLocalDay(ev.endDate);
+                }
+
+                if (endDay < startDay) {
+                    endDay = startDay;
+                }
+                return { startDay: startDay, endDay: endDay };
+            }
+
+            function buildDayEventMap(events, gridStart, gridEnd) {
+                const map = new Map();
+
+                events.forEach(function (ev) {
+                    const span = getEventSpanDays(ev);
+                    if (span.endDay < gridStart || span.startDay > gridEnd) {
+                        return;
+                    }
+                    const iterStart = span.startDay > gridStart ? span.startDay : gridStart;
+                    const iterEnd = span.endDay < gridEnd ? span.endDay : gridEnd;
+                    const cursor = new Date(iterStart.getFullYear(), iterStart.getMonth(), iterStart.getDate());
+
+                    while (cursor <= iterEnd) {
+                        const key = toDateKey(cursor);
+                        if (!map.has(key)) {
+                            map.set(key, []);
+                        }
+                        map.get(key).push(ev);
+                        cursor.setDate(cursor.getDate() + 1);
+                    }
+                });
+
+                map.forEach(function (list) {
+                    list.sort(function (a, b) {
+                        if (a.isAllDay !== b.isAllDay) return a.isAllDay ? -1 : 1;
+                        return a.startDate - b.startDate;
+                    });
+                });
+
+                return map;
+            }
+
+            function shiftCalendarMonth(delta) {
+                const shifted = new Date(calViewYear, calViewMonth + delta, 1);
+                calViewYear = shifted.getFullYear();
+                calViewMonth = shifted.getMonth();
+
+                const today = new Date();
+                const sel = parseDateKey(selectedDateKey);
+                if (sel.getFullYear() !== calViewYear || sel.getMonth() !== calViewMonth) {
+                    if (today.getFullYear() === calViewYear && today.getMonth() === calViewMonth) {
+                        selectedDateKey = toDateKey(today);
+                    } else {
+                        selectedDateKey = toDateKey(shifted);
+                    }
+                }
+                filterAndRenderEvents();
+            }
+
+            function renderCalendarView(activeEvents) {
+                loadingState.classList.add('hidden');
+                eventsContainer.classList.add('hidden');
+                emptyState.classList.add('hidden');
+                calendarView.classList.remove('hidden');
+                calendarView.innerHTML = '';
+
+                const todayStart = startOfLocalDay(new Date());
+                const todayKey = toDateKey(todayStart);
+
+                const dateFmt = new Intl.DateTimeFormat('en-DK', {
+                    weekday: 'short', month: 'short', day: 'numeric'
+                });
+                const timeFmt = new Intl.DateTimeFormat('en-DK', {
+                    hour: '2-digit', minute: '2-digit', hour12: false
+                });
+                const monthTitleFmt = new Intl.DateTimeFormat('en-DK', {
+                    month: 'long', year: 'numeric'
+                });
+                const fullDayFmt = new Intl.DateTimeFormat('en-DK', {
+                    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                });
+
+                const firstOfMonth = new Date(calViewYear, calViewMonth, 1);
+                const leadDays = (firstOfMonth.getDay() + 6) % 7; // Monday-first offset
+                const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+                const totalCells = Math.ceil((leadDays + daysInMonth) / 7) * 7;
+                const gridStart = new Date(calViewYear, calViewMonth, 1 - leadDays);
+                const gridEnd = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + totalCells - 1);
+
+                const dayMap = buildDayEventMap(activeEvents, gridStart, gridEnd);
+
+                // Month navigation bar
+                const nav = document.createElement('div');
+                nav.className = 'cal-nav';
+
+                const navLeft = document.createElement('div');
+                navLeft.className = 'cal-nav-left';
+
+                const prevBtn = document.createElement('button');
+                prevBtn.type = 'button';
+                prevBtn.className = 'cal-nav-btn';
+                prevBtn.setAttribute('aria-label', 'Previous month');
+                prevBtn.innerHTML = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>';
+                prevBtn.addEventListener('click', function () {
+                    shiftCalendarMonth(-1);
+                });
+                navLeft.appendChild(prevBtn);
+
+                const titleEl = document.createElement('h2');
+                titleEl.className = 'cal-nav-title';
+                titleEl.textContent = monthTitleFmt.format(firstOfMonth);
+
+                const navRight = document.createElement('div');
+                navRight.className = 'cal-nav-right';
+
+                const todayBtn = document.createElement('button');
+                todayBtn.type = 'button';
+                todayBtn.className = 'cal-today-btn';
+                todayBtn.textContent = 'Today';
+                todayBtn.addEventListener('click', function () {
+                    const now = startOfLocalDay(new Date());
+                    calViewYear = now.getFullYear();
+                    calViewMonth = now.getMonth();
+                    selectedDateKey = toDateKey(now);
+                    filterAndRenderEvents();
+                });
+
+                const nextBtn = document.createElement('button');
+                nextBtn.type = 'button';
+                nextBtn.className = 'cal-nav-btn';
+                nextBtn.setAttribute('aria-label', 'Next month');
+                nextBtn.innerHTML = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+                nextBtn.addEventListener('click', function () {
+                    shiftCalendarMonth(1);
+                });
+
+                navRight.appendChild(todayBtn);
+                navRight.appendChild(nextBtn);
+
+                nav.appendChild(navLeft);
+                nav.appendChild(titleEl);
+                nav.appendChild(navRight);
+                calendarView.appendChild(nav);
+
+                if (activeCalendarIds.size === 0) {
+                    const filterNotice = document.createElement('div');
+                    filterNotice.className = 'cal-filter-notice';
+                    filterNotice.textContent = 'All calendar filters are disabled. Click a calendar pill above to show its events.';
+                    calendarView.appendChild(filterNotice);
+                }
+
+                // Month grid wrapper
+                const gridWrap = document.createElement('div');
+                gridWrap.className = 'cal-grid-wrap';
+
+                const weekdaysRow = document.createElement('div');
+                weekdaysRow.className = 'cal-weekdays';
+                weekdaysRow.setAttribute('aria-hidden', 'true');
+                [
+                    ['Mon', 'M'], ['Tue', 'T'], ['Wed', 'W'],
+                    ['Thu', 'T'], ['Fri', 'F'], ['Sat', 'S'], ['Sun', 'S']
+                ].forEach(function (wd) {
+                    const wdEl = document.createElement('div');
+                    wdEl.className = 'cal-weekday';
+                    wdEl.innerHTML = '<span class="wd-full">' + wd[0] + '</span><span class="wd-short">' + wd[1] + '</span>';
+                    weekdaysRow.appendChild(wdEl);
+                });
+                gridWrap.appendChild(weekdaysRow);
+
+                const daysGrid = document.createElement('div');
+                daysGrid.className = 'cal-days';
+
+                const detailPanel = document.createElement('section');
+                detailPanel.className = 'day-detail';
+                detailPanel.setAttribute('aria-live', 'polite');
+
+                const maxChipsDesktop = 3;
+
+                for (let i = 0; i < totalCells; i++) {
+                    const cellDate = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+                    const cellKey = toDateKey(cellDate);
+                    const isOutside = cellDate.getMonth() !== calViewMonth;
+                    const isToday = cellKey === todayKey;
+                    const isSelected = cellKey === selectedDateKey;
+                    const dayEvents = dayMap.get(cellKey) || [];
+
+                    const cellBtn = document.createElement('button');
+                    cellBtn.type = 'button';
+                    cellBtn.className = 'cal-cell' +
+                        (isOutside ? ' is-outside' : '') +
+                        (isToday ? ' is-today' : '') +
+                        (isSelected ? ' is-selected' : '');
+                    cellBtn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+                    cellBtn.setAttribute(
+                        'aria-label',
+                        fullDayFmt.format(cellDate) + ', ' + dayEvents.length + (dayEvents.length === 1 ? ' event' : ' events')
+                    );
+
+                    const dayHead = document.createElement('div');
+                    dayHead.className = 'cal-day-head';
+                    const numSpan = document.createElement('span');
+                    numSpan.className = 'cal-day-num';
+                    numSpan.textContent = String(cellDate.getDate());
+                    dayHead.appendChild(numSpan);
+                    cellBtn.appendChild(dayHead);
+
+                    // Mobile colored dots
+                    const dotsRow = document.createElement('div');
+                    dotsRow.className = 'cal-dots';
+                    dotsRow.setAttribute('aria-hidden', 'true');
+                    dayEvents.slice(0, 3).forEach(function (ev) {
+                        const dot = document.createElement('span');
+                        dot.className = 'cal-dot cal-dot--' + ev.calendar.theme + (isUpcomingEvent(ev, todayStart) ? '' : ' is-past');
+                        dotsRow.appendChild(dot);
+                    });
+                    if (dayEvents.length > 3) {
+                        const plus = document.createElement('span');
+                        plus.className = 'cal-dot-more';
+                        plus.textContent = '+' + (dayEvents.length - 3);
+                        dotsRow.appendChild(plus);
+                    }
+                    cellBtn.appendChild(dotsRow);
+
+                    // Desktop event chips
+                    const chipsCol = document.createElement('div');
+                    chipsCol.className = 'cal-chips';
+                    dayEvents.slice(0, maxChipsDesktop).forEach(function (ev) {
+                        const chip = document.createElement('span');
+                        const pastClass = isUpcomingEvent(ev, todayStart) ? '' : ' is-past';
+                        chip.className = 'cal-chip cal-chip--' + ev.calendar.theme + pastClass;
+                        chip.title = ev.title + ' (' + ev.calendar.name + ')';
+
+                        if (!ev.isAllDay && isSameCalendarDay(ev.startDate, cellDate)) {
+                            const timeEl = document.createElement('span');
+                            timeEl.className = 'cal-chip-time';
+                            timeEl.textContent = timeFmt.format(ev.startDate);
+                            chip.appendChild(timeEl);
+                        }
+                        chip.appendChild(document.createTextNode(ev.title));
+                        chipsCol.appendChild(chip);
+                    });
+                    if (dayEvents.length > maxChipsDesktop) {
+                        const more = document.createElement('span');
+                        more.className = 'cal-chip-more';
+                        more.textContent = '+' + (dayEvents.length - maxChipsDesktop) + ' more';
+                        chipsCol.appendChild(more);
+                    }
+                    cellBtn.appendChild(chipsCol);
+
+                    cellBtn.addEventListener('click', function () {
+                        selectedDateKey = cellKey;
+                        if (isOutside) {
+                            calViewYear = cellDate.getFullYear();
+                            calViewMonth = cellDate.getMonth();
+                        }
+                        filterAndRenderEvents();
+                    });
+
+                    daysGrid.appendChild(cellBtn);
+                }
+
+                gridWrap.appendChild(daysGrid);
+
+                // Passive horizontal swipe for switching months on touchscreens
+                let touchStartX = 0;
+                let touchStartY = 0;
+                gridWrap.addEventListener('touchstart', function (e) {
+                    if (e.changedTouches && e.changedTouches.length === 1) {
+                        touchStartX = e.changedTouches[0].clientX;
+                        touchStartY = e.changedTouches[0].clientY;
+                    }
+                }, { passive: true });
+
+                gridWrap.addEventListener('touchend', function (e) {
+                    if (e.changedTouches && e.changedTouches.length === 1) {
+                        const dx = e.changedTouches[0].clientX - touchStartX;
+                        const dy = e.changedTouches[0].clientY - touchStartY;
+                        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+                            shiftCalendarMonth(dx < 0 ? 1 : -1);
+                        }
+                    }
+                }, { passive: true });
+
+                calendarView.appendChild(gridWrap);
+
+                // Selected day event details panel
+                const selectedDate = parseDateKey(selectedDateKey);
+                let selectedEvents = dayMap.get(selectedDateKey);
+                if (!selectedEvents) {
+                    selectedEvents = activeEvents.filter(function (ev) {
+                        const span = getEventSpanDays(ev);
+                        return span.startDay <= selectedDate && span.endDay >= selectedDate;
+                    });
+                }
+
+                const detailHeader = document.createElement('div');
+                detailHeader.className = 'day-detail-header';
+
+                const detailTitle = document.createElement('h3');
+                detailTitle.className = 'day-detail-title';
+                detailTitle.textContent = fullDayFmt.format(selectedDate);
+
+                const detailCount = document.createElement('span');
+                detailCount.className = 'day-detail-count';
+                detailCount.textContent = selectedEvents.length + (selectedEvents.length === 1 ? ' event' : ' events');
+
+                detailHeader.appendChild(detailTitle);
+                detailHeader.appendChild(detailCount);
+                detailPanel.appendChild(detailHeader);
+
+                if (selectedEvents.length > 0) {
+                    const listWrap = document.createElement('div');
+                    listWrap.className = 'day-detail-events';
+                    selectedEvents.forEach(function (ev) {
+                        listWrap.appendChild(createEventCard(ev, dateFmt, timeFmt));
+                    });
+                    detailPanel.appendChild(listWrap);
+                } else {
+                    const emptyBox = document.createElement('div');
+                    emptyBox.className = 'day-detail-empty';
+                    const emptyMsg = document.createElement('span');
+                    emptyMsg.textContent = activeCalendarIds.size === 0
+                        ? 'Click a calendar pill above to re-enable events.'
+                        : 'No events scheduled for this day.';
+                    emptyBox.appendChild(emptyMsg);
+
+                    // Offer a one-click jump to the next event after the selected day
+                    const nextEv = activeEvents.find(function (ev) {
+                        return getEventSpanDays(ev).startDay > selectedDate;
+                    });
+                    if (nextEv) {
+                        const jumpBtn = document.createElement('button');
+                        jumpBtn.type = 'button';
+                        jumpBtn.className = 'next-event-btn';
+                        jumpBtn.textContent = 'Next event: ' + dateFmt.format(nextEv.startDate) + ' – ' + nextEv.title + ' →';
+                        jumpBtn.addEventListener('click', function () {
+                            const targetDay = startOfLocalDay(nextEv.startDate);
+                            calViewYear = targetDay.getFullYear();
+                            calViewMonth = targetDay.getMonth();
+                            selectedDateKey = toDateKey(targetDay);
+                            filterAndRenderEvents();
+                        });
+                        emptyBox.appendChild(jumpBtn);
+                    }
+
+                    detailPanel.appendChild(emptyBox);
+                }
+
+                calendarView.appendChild(detailPanel);
             }
 
             function renderEvents(events) {
                 loadingState.classList.add('hidden');
+                calendarView.classList.add('hidden');
 
                 if (events.length === 0) {
                     eventsContainer.classList.add('hidden');
@@ -907,92 +1831,96 @@
                         eventsContainer.appendChild(heading);
                     }
 
-                    const timeString = formatEventTime(ev, dateFmt, timeFmt);
-
-                    const card = document.createElement('div');
-                    card.className = 'event-card card--' + ev.calendar.theme;
-
-                    const dateBox = document.createElement('div');
-                    dateBox.className = 'date-box';
-
-                    const monthShort = ev.startDate.toLocaleString('en-DK', { month: 'short' }).toUpperCase();
-                    const dayNum     = ev.startDate.getDate();
-                    const weekday    = ev.startDate.toLocaleString('en-DK', { weekday: 'short' });
-
-                    dateBox.innerHTML =
-                        '<div class="date-group">' +
-                            '<span class="date-month">' + escapeHTML(monthShort) + '</span>' +
-                            '<span class="date-day">' + escapeHTML(String(dayNum)) + '</span>' +
-                            '<span class="date-weekday">' + escapeHTML(weekday) + '</span>' +
-                        '</div>' +
-                        '<span class="badge badge-mobile theme-' + ev.calendar.theme + '">' +
-                            escapeHTML(ev.calendar.name) +
-                        '</span>';
-
-                    const body = document.createElement('div');
-                    body.className = 'event-body';
-
-                    const topRow = document.createElement('div');
-                    topRow.className = 'body-top';
-
-                    const titleEl = document.createElement('h3');
-                    titleEl.className = 'event-title';
-                    titleEl.textContent = ev.title;
-
-                    const desktopBadge = document.createElement('span');
-                    desktopBadge.className = 'badge badge-desktop theme-' + ev.calendar.theme;
-                    desktopBadge.textContent = ev.calendar.name;
-
-                    topRow.appendChild(titleEl);
-                    topRow.appendChild(desktopBadge);
-                    body.appendChild(topRow);
-
-                    const timeRow = document.createElement('div');
-                    timeRow.className = 'meta-row meta-row--time';
-                    timeRow.innerHTML = ICON_CLOCK + '<span>' + escapeHTML(timeString) + '</span>';
-                    body.appendChild(timeRow);
-
-                    if (ev.location) {
-                        const locRow = document.createElement('div');
-                        locRow.className = 'meta-row';
-                        locRow.innerHTML = ICON_PIN + '<span>' + escapeHTML(ev.location) + '</span>';
-                        body.appendChild(locRow);
-                    }
-
-                    if (ev.description) {
-                        const descBox = document.createElement('div');
-                        descBox.className = 'event-desc';
-
-                        if (ev.description.length > 150) {
-                            const truncated = ev.description.substring(0, 150) + '...';
-                            let expanded = false;
-
-                            const textNode = document.createElement('span');
-                            textNode.textContent = truncated;
-
-                            const toggleBtn = document.createElement('button');
-                            toggleBtn.type = 'button';
-                            toggleBtn.className = 'readmore-btn';
-                            toggleBtn.textContent = 'Read more';
-                            toggleBtn.addEventListener('click', function () {
-                                expanded = !expanded;
-                                textNode.textContent = expanded ? ev.description : truncated;
-                                toggleBtn.textContent = expanded ? 'Show less' : 'Read more';
-                            });
-
-                            descBox.appendChild(textNode);
-                            descBox.appendChild(toggleBtn);
-                        } else {
-                            descBox.textContent = ev.description;
-                        }
-
-                        body.appendChild(descBox);
-                    }
-
-                    card.appendChild(dateBox);
-                    card.appendChild(body);
-                    eventsContainer.appendChild(card);
+                    eventsContainer.appendChild(createEventCard(ev, dateFmt, timeFmt));
                 });
+            }
+
+            function createEventCard(ev, dateFmt, timeFmt) {
+                const timeString = formatEventTime(ev, dateFmt, timeFmt);
+
+                const card = document.createElement('div');
+                card.className = 'event-card card--' + ev.calendar.theme;
+
+                const dateBox = document.createElement('div');
+                dateBox.className = 'date-box';
+
+                const monthShort = ev.startDate.toLocaleString('en-DK', { month: 'short' }).toUpperCase();
+                const dayNum     = ev.startDate.getDate();
+                const weekday    = ev.startDate.toLocaleString('en-DK', { weekday: 'short' });
+
+                dateBox.innerHTML =
+                    '<div class="date-group">' +
+                        '<span class="date-month">' + escapeHTML(monthShort) + '</span>' +
+                        '<span class="date-day">' + escapeHTML(String(dayNum)) + '</span>' +
+                        '<span class="date-weekday">' + escapeHTML(weekday) + '</span>' +
+                    '</div>' +
+                    '<span class="badge badge-mobile theme-' + ev.calendar.theme + '">' +
+                        escapeHTML(ev.calendar.name) +
+                    '</span>';
+
+                const body = document.createElement('div');
+                body.className = 'event-body';
+
+                const topRow = document.createElement('div');
+                topRow.className = 'body-top';
+
+                const titleEl = document.createElement('h3');
+                titleEl.className = 'event-title';
+                titleEl.textContent = ev.title;
+
+                const desktopBadge = document.createElement('span');
+                desktopBadge.className = 'badge badge-desktop theme-' + ev.calendar.theme;
+                desktopBadge.textContent = ev.calendar.name;
+
+                topRow.appendChild(titleEl);
+                topRow.appendChild(desktopBadge);
+                body.appendChild(topRow);
+
+                const timeRow = document.createElement('div');
+                timeRow.className = 'meta-row meta-row--time';
+                timeRow.innerHTML = ICON_CLOCK + '<span>' + escapeHTML(timeString) + '</span>';
+                body.appendChild(timeRow);
+
+                if (ev.location) {
+                    const locRow = document.createElement('div');
+                    locRow.className = 'meta-row';
+                    locRow.innerHTML = ICON_PIN + '<span>' + escapeHTML(ev.location) + '</span>';
+                    body.appendChild(locRow);
+                }
+
+                if (ev.description) {
+                    const descBox = document.createElement('div');
+                    descBox.className = 'event-desc';
+
+                    if (ev.description.length > 150) {
+                        const truncated = ev.description.substring(0, 150) + '...';
+                        let expanded = false;
+
+                        const textNode = document.createElement('span');
+                        textNode.textContent = truncated;
+
+                        const toggleBtn = document.createElement('button');
+                        toggleBtn.type = 'button';
+                        toggleBtn.className = 'readmore-btn';
+                        toggleBtn.textContent = 'Read more';
+                        toggleBtn.addEventListener('click', function () {
+                            expanded = !expanded;
+                            textNode.textContent = expanded ? ev.description : truncated;
+                            toggleBtn.textContent = expanded ? 'Show less' : 'Read more';
+                        });
+
+                        descBox.appendChild(textNode);
+                        descBox.appendChild(toggleBtn);
+                    } else {
+                        descBox.textContent = ev.description;
+                    }
+
+                    body.appendChild(descBox);
+                }
+
+                card.appendChild(dateBox);
+                card.appendChild(body);
+                return card;
             }
 
             function formatEventTime(ev, dateFmt, timeFmt) {
