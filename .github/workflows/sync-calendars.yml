@@ -1,0 +1,94 @@
+name: Sync FDF Calendars
+
+on:
+  schedule:
+    - cron: '17 */2 * * *' # Runs every 2 hours at :17 UTC (avoids peak :00/:30 traffic)
+  workflow_dispatch:       # Allows manual runs and reliable external triggers
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fdf-calendar-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download & sanitize ICS feeds
+        env:
+          VAEBNER_ICS_URL: ${{ secrets.VAEBNER_ICS_URL }}
+          ORESTAD_ICS_URL: https://medlem.fdf.dk/ical?orgs=4124
+          DANMARK_ICS_URL: https://medlem.fdf.dk/ical?orgs=1
+        run: |
+          echo "Trigger: ${{ github.event_name }} | UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          mkdir -p data
+          fetched_any=0
+
+          sanitize_ics() {
+            python3 - "$1" <<'PY'
+          import re, sys
+          path = sys.argv[1]
+          with open(path, "r", encoding="utf-8", errors="replace") as f:
+              text = f.read().lstrip("\ufeff")
+          unfolded = re.sub(r"\r?\n[ \t]", "", text)
+          strip_re = re.compile(
+              r"^(ORGANIZER|ATTENDEE|X-GOOGLE-CONFERENCE|X-GOOGLE-CALENDAR-CONTENT-URL)(;[^:]*)?:",
+              re.IGNORECASE,
+          )
+          kept = [
+              line for line in re.split(r"\r?\n", unfolded)
+              if line and not strip_re.match(line)
+          ]
+          with open(path, "w", encoding="utf-8", newline="\r\n") as f:
+              f.write("\n".join(kept) + "\n")
+          PY
+          }
+
+          fetch_feed() {
+            local name="$1"
+            local url="$2"
+            if [ -z "$url" ]; then
+              echo "Skipping $name (secret URL not set)"
+              return 0
+            fi
+            local tmp
+            tmp="$(mktemp)"
+            if curl -fsSL --max-time 25 --retry 2 "$url" -o "$tmp" \
+              && grep -qi "BEGIN:VCALENDAR" "$tmp" \
+              && sanitize_ics "$tmp"; then
+              chmod 644 "$tmp"
+              mv "$tmp" "data/${name}.ics"
+              fetched_any=1
+              echo "Updated data/${name}.ics"
+            else
+              echo "Warning: Failed to fetch valid ICS for $name — keeping previous file if present."
+              rm -f "$tmp"
+            fi
+          }
+
+          fetch_feed "vaebner" "$VAEBNER_ICS_URL"
+          fetch_feed "orestad" "$ORESTAD_ICS_URL"
+          fetch_feed "danmark" "$DANMARK_ICS_URL"
+
+          if [ "$fetched_any" -eq 1 ]; then
+            date -u +"{\"updatedAt\":\"%Y-%m-%dT%H:%M:%SZ\"}" > data/updated.json
+          else
+            echo "Warning: No feeds fetched successfully; leaving data/updated.json unchanged."
+          fi
+
+      - name: Commit updated calendars
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Update FDF calendar feeds"
+            git push
+          fi
