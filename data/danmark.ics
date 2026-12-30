@@ -5,7 +5,7 @@ BEGIN:VEVENT
 SUMMARY:Legens Dag 2028
 DTSTART;VALUE=DATE:20280611
 DTEND;VALUE=DATE:20280611
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:17169@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:📅 Dato: Søndag d. 11. juni📍 Sted: Afholdes lokalt i
   FDF-kredse landet over🔗 Læs mere og find inspiration: fdf.dk/legens
@@ -24,7 +24,7 @@ BEGIN:VEVENT
 SUMMARY:HB-Møde
 DTSTART;VALUE=DATE:20271112
 DTEND;VALUE=DATE:20271114
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:36673@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:Hovedbestyrelsen holder ordinært møde på Silkeborg Højskol
  e. 
@@ -35,7 +35,7 @@ BEGIN:VEVENT
 SUMMARY:FDFs 125års Fødselsdag
 DTSTART;VALUE=DATE:20271027
 DTEND;VALUE=DATE:20271027
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:36672@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:HURRA for FDF. 
 LOCATION:Frivilligt Drenge- og Pige-Forbund\, FDF\, Rysensteensgade 3\, 15
@@ -45,7 +45,7 @@ BEGIN:VEVENT
 SUMMARY:KursusSTART Hardsyssel E27
 DTSTART;VALUE=DATE:20271018
 DTEND;VALUE=DATE:20271022
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:38477@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:Nu sker det noget vildt fedt! For nu er du startet i 7. eller 
  8. klasse\, og dermed kan du starte dit kursusliv i FDF.Det første kursus
@@ -67,7 +67,7 @@ BEGIN:VEVENT
 SUMMARY:Seniorkursus Sletten E27
 DTSTART;VALUE=DATE:20271017
 DTEND;VALUE=DATE:20271023
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:38473@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:Hej! Er du klar til at tage på Seniorkursus til efteråret? H
  ar du mod på at kaste dig ud i nye oplevelser\, venskaber\, fællesskaber
@@ -105,7 +105,7 @@ BEGIN:VEVENT
 SUMMARY:Seniorvæbnerkursus Dronninglund 2027
 DTSTART;VALUE=DATE:20271017
 DTEND;VALUE=DATE:20271022
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:38480@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:Er du klar til et brag af et kursus? Kurset er bygget op om en
   stærk temaramme\, så du ikke nok med at få en masse fede aktiviteter v
@@ -132,7 +132,7 @@ BEGIN:VEVENT
 SUMMARY:Seniorkursus Vork E27
 DTSTART;VALUE=DATE:20271017
 DTEND;VALUE=DATE:20271023
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:38471@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:\n\nHar du lyst til at være en del af et helt særligt senior
  -fællesskab? Drømmer du om en uge med store oplevelser\, nærværende f
@@ -159,7 +159,7 @@ BEGIN:VEVENT
 SUMMARY:Seniorvæbnerkursus Midtsjællands Efterskole 2027
 DTSTART;VALUE=DATE:20271016
 DTEND;VALUE=DATE:20271022
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:38479@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:Er du seniorvæbner og klar til nye udfordringer i FDF? Længe
  s du efter at prøve dig selv af på et kursus med leg\, kreativitet og ve
@@ -184,7 +184,7 @@ BEGIN:VEVENT
 SUMMARY:HB-møde
 DTSTART;VALUE=DATE:20270923
 DTEND;VALUE=DATE:20270926
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:36671@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:Hovedbestyrelsen holder hovedbestyrelsesmøde og studietur. 
 LOCATION:Frivilligt Drenge- og Pige-Forbund\, FDF\, Rysensteensgade 3\, 15
@@ -194,7 +194,7 @@ BEGIN:VEVENT
 SUMMARY:Seniorfestival 2027
 DTSTART:20270910T150000Z
 DTEND:20270912T110000Z
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:37185@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:Velkommen til FDF Seniorfestival 2027 - vi er glade for\, at d
  u vil deltage i festen! FDF Seniorfestival er en weekendlejr for seniorv
@@ -214,7 +214,7 @@ BEGIN:VEVENT
 SUMMARY:HB-Møde
 DTSTART;VALUE=DATE:20270827
 DTEND;VALUE=DATE:20270828
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:36670@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:Hovedbestyrelsen holder ordinært møde på Sletten.
 LOCATION:Frivilligt Drenge- og Pige-Forbund\, FDF\, Rysensteensgade 3\, 15
@@ -224,7 +224,7 @@ BEGIN:VEVENT
 SUMMARY:Fjeldtur 2027
 DTSTART:20270723T060000Z
 DTEND:20270807T200000Z
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:37962@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:Kredstilmelding til Fjeldtur 2027. 
 LOCATION:Frivilligt Drenge- og Pige-Forbund\, FDF\, Rysensteensgade 3\, 15
@@ -234,7 +234,7 @@ BEGIN:VEVENT
 SUMMARY:Legens Dag 2027
 DTSTART;VALUE=DATE:20270611
 DTEND;VALUE=DATE:20270611
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:17168@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:📅 Dato: Fredag d. 11. juni📍 Sted: Afholdes lokalt i 
  FDF-kredse landet over🔗 Læs mere og find inspiration: fdf.dk/legens-
@@ -253,7 +253,7 @@ BEGIN:VEVENT
 SUMMARY:FDFs 125 års Fødselsdagsfejring
 DTSTART;VALUE=DATE:20270605
 DTEND;VALUE=DATE:20270605
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:38478@35ae5294-5f86-11ee-906c-0242ac19c003
 LOCATION:FDF Friluftscenter Sletten\, Bøgedalsvej 16\, 8680 Ry
 END:VEVENT
@@ -261,7 +261,7 @@ BEGIN:VEVENT
 SUMMARY:Shelter og Bålhus udlejete til vandreforening
 DTSTART;VALUE=DATE:20270604
 DTEND;VALUE=DATE:20270606
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:32696@35ae5294-5f86-11ee-906c-0242ac19c003
 LOCATION:Frivilligt Drenge- og Pige-Forbund\, FDF\, Rysensteensgade 3\, 15
  64 København V
@@ -270,7 +270,7 @@ BEGIN:VEVENT
 SUMMARY:Træklatrekursus - maj 2027
 DTSTART:20270521T173000Z
 DTEND:20270523T120000Z
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:37786@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:På et træklatrekursus lærer du om teknikker til sikker træ
  klatring. Uddannelsen er delt op i et begynderkursus\, et instruktørkursu
@@ -295,7 +295,7 @@ BEGIN:VEVENT
 SUMMARY:HB-Møde
 DTSTART;VALUE=DATE:20270521
 DTEND;VALUE=DATE:20270522
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:36669@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:Hovedbestyrelsen holder ordinært møde i Jylland. 
 LOCATION:Frivilligt Drenge- og Pige-Forbund\, FDF\, Rysensteensgade 3\, 15
@@ -306,7 +306,7 @@ SUMMARY:Kredslederuddannelse hos FDF Karlslunde: Fra formål og værdier t
  il hverdag (kopi)
 DTSTART:20270413T160000Z
 DTEND:20270413T190000Z
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:38617@35ae5294-5f86-11ee-906c-0242ac19c003
 LOCATION:FDF Karlslunde\, Karlslunde Mosevej 69\, 2690 Karlslunde
 END:VEVENT
@@ -314,7 +314,7 @@ BEGIN:VEVENT
 SUMMARY:KursusSTART Hardsyssel P27
 DTSTART;VALUE=DATE:20270325
 DTEND;VALUE=DATE:20270328
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:38476@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:Nu sker det noget vildt fedt! For nu er du startet i 7. eller 
  8. klasse\, og dermed kan du starte dit kursusliv i FDF.Det første kursus
@@ -334,37 +334,10 @@ DESCRIPTION:Nu sker det noget vildt fedt! For nu er du startet i 7. eller
 LOCATION:Hardsyssel Efterskole\, Hardsysselvej 2\, Vejrum\, 7600 Struer
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Seniorkursus Vork P27
-DTSTART;VALUE=DATE:20270324
-DTEND;VALUE=DATE:20270329
-DTSTAMP:20261229T205607Z
-UID:38470@35ae5294-5f86-11ee-906c-0242ac19c003
-DESCRIPTION:Har du lyst til at være en del af et helt særligt senior-fæ
- llesskab? Drømmer du om en uge med store oplevelser\, nærværende fælle
- sskaber\, udfordringer\, sjov og leg? Så er FDF Seniorkursus Vork stedet 
- for dig!Vork er et helt unikt og traditionsrigt kursus\, hvor vi virkelig 
- vil hinanden. På Vork inviterer vi hinanden indenfor i fællesskabet\, og
-  giver plads til at alle kan være lige præcis som de er. Du kan glæde d
- ig til et kursus præget af forrygende fællesprogram\, ekstraordinært go
- de grupper\, anderledes andagter\, magiske musikalske oplevelser og urimel
- ig god underholdning. Efter en uge på Vork vil din rygsæk med garanti v
- ære fyldt op med store oplevelser\, stærke venskaber\, nye perspektiver 
- og fede færdigheder – lige til at tage med hjem i kredsen. Uanset om du
-  er med for første gang eller er erfaren kursusdeltager\, glæder vi os t
- il at tage imod netop dig på FDF Seniorkursus Vork.Er du klar til at mær
- ke Vork magien helt inde i knoglerne? Så ses vi på Vork.Du finder kursus
- indbydelsen her (opdateres). Hjælp vedr. valg af betaler:Faktura til: *k
- reds* bruges hvis kredsen betaler for dit kursus.Betal nu (med betalingsko
- rt) bruges hvis du selv skal betale for dit kursus eller har en specifik a
- ftale med kredsen om at lægge pengene ud.Anden: bruges kun efter aftale m
- ed FDFs Forbundskontor.\n\n\n\n
-LOCATION:FDF Lejrcenter Vork\, Vork Bakker 12\, 7100 Vejle
-END:VEVENT
-BEGIN:VEVENT
 SUMMARY:Seniorvæbnerkursus Tommerup Efterskole 2027
 DTSTART;VALUE=DATE:20270324
 DTEND;VALUE=DATE:20270329
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:38474@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:Er du seniorvæbner og klar til en påske med fede aktiviteter
  \, fællesskab og nye venskaber på tværs af hele landet? Så sidder du l
@@ -390,10 +363,75 @@ DESCRIPTION:Er du seniorvæbner og klar til en påske med fede aktiviteter
 LOCATION:Tommerup Efterskole\, Sortebrovej 17\, 5690 Tommerup
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:Seniorkursus Vork P27
+DTSTART;VALUE=DATE:20270324
+DTEND;VALUE=DATE:20270329
+DTSTAMP:20261230T014830Z
+UID:38470@35ae5294-5f86-11ee-906c-0242ac19c003
+DESCRIPTION:Har du lyst til at være en del af et helt særligt senior-fæ
+ llesskab? Drømmer du om en uge med store oplevelser\, nærværende fælle
+ sskaber\, udfordringer\, sjov og leg? Så er FDF Seniorkursus Vork stedet 
+ for dig!Vork er et helt unikt og traditionsrigt kursus\, hvor vi virkelig 
+ vil hinanden. På Vork inviterer vi hinanden indenfor i fællesskabet\, og
+  giver plads til at alle kan være lige præcis som de er. Du kan glæde d
+ ig til et kursus præget af forrygende fællesprogram\, ekstraordinært go
+ de grupper\, anderledes andagter\, magiske musikalske oplevelser og urimel
+ ig god underholdning. Efter en uge på Vork vil din rygsæk med garanti v
+ ære fyldt op med store oplevelser\, stærke venskaber\, nye perspektiver 
+ og fede færdigheder – lige til at tage med hjem i kredsen. Uanset om du
+  er med for første gang eller er erfaren kursusdeltager\, glæder vi os t
+ il at tage imod netop dig på FDF Seniorkursus Vork.Er du klar til at mær
+ ke Vork magien helt inde i knoglerne? Så ses vi på Vork.Du finder kursus
+ indbydelsen her (opdateres). Hjælp vedr. valg af betaler:Faktura til: *k
+ reds* bruges hvis kredsen betaler for dit kursus.Betal nu (med betalingsko
+ rt) bruges hvis du selv skal betale for dit kursus eller har en specifik a
+ ftale med kredsen om at lægge pengene ud.Anden: bruges kun efter aftale m
+ ed FDFs Forbundskontor.\n\n\n\n
+LOCATION:FDF Lejrcenter Vork\, Vork Bakker 12\, 7100 Vejle
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Seniorkursus Sletten P27
+DTSTART;VALUE=DATE:20270324
+DTEND;VALUE=DATE:20270329
+DTSTAMP:20261230T014830Z
+UID:38472@35ae5294-5f86-11ee-906c-0242ac19c003
+DESCRIPTION:Hej! Er du klar til at tage på Seniorkursus til påsken? Har 
+ du mod på at kaste dig ud i nye oplevelser\, venskaber\, fællesskaber og
+  læring? På Seniorkursus Sletten kan du finde det og meget mere.Til pås
+ ken åbner Slettens store fællesskab igen op til nye oplevelser\, lærdom
+ \, sjov og magi sammen med flere hundrede FDF’ere - og vi håber at du o
+ gså vil være med!På Seniorkursus Sletten bliver du en del af et fælles
+ skab\, hvor vi lærer os selv bedre at kende i mødet med andre. Vi finder
+  vores egne styrker og bliver bedre til at håndtere vores udfordringer. V
+ i hjælper hinanden\, når noget kan være svært og overvinder vores fæl
+ les modgang. Når du træder ind på Sletten - der hvor asfalt bliver til 
+ grus - får du lov til at være lige præcis som du er.På kurset står n
+ æsten 100 frivillige voksne klar til at skabe en oplevelse som du sent vi
+ l glemme. De gør det fordi de ikke kan lade være. Fordi de har noget på
+  hjerte\, som de gerne vil give videre til netop dig. Hver og en af dem h
+ ører til i det fællesskab\, som opstår når vi lærer sammen\, bygger v
+ idere på hinandens idéer\, skaber noget nyt og mødes i de stunder og tr
+ aditioner som mange før os har været en del af. Det fællesskab håber v
+ i at du også vil være en del af.Når du har været igennem et kursus på
+  Sletten\, er vi sikre på at du er blevet en bedre udgave af dig selv. At
+  du har fundet ud af noget mere om dig selv og de mennesker omkring dig. A
+ t dit ståsted er blevet en lille smule stærkere. Uanset om det er først
+ e gang du skal med eller om det er sidste gang du kan være med\, så er v
+ i sikre på at Seniorkursus Sletten er noget du godt kan glæde dig til!P
+ å vegne af alle medarbejderne på FDF Seniorkursus SlettenMorten Overgaar
+ d og Jeppe Sølvberg Strauss (MOJS)KursusledereDu finder kursusindbydelsen
+  her (opdateres) Hjælp vedr. valg af betaler:Faktura til: *kreds*  brug
+ es hvis kredsen betaler for dit kursus.Betal nu (med betalingskort) bruges
+  hvis du selv skal betale for dit kursus eller har en specifik aftale med 
+ kredsen om at lægge pengene ud.Anden: bruges kun efter aftale med FDFs Fo
+ rbundskontor.\n\n
+LOCATION:FDF Friluftscenter Sletten\, Bøgedalsvej 16\, 8680 Ry
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:KursusPLUS 2027
 DTSTART;VALUE=DATE:20270324
 DTEND;VALUE=DATE:20270328
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:38475@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:For lidt over 50 år siden oprettede FDF Silkeborg Højskole 
  til alle unge i Danmark. Højskolen vil gerne give noget tilbage\, og der
@@ -439,48 +477,10 @@ DESCRIPTION:For lidt over 50 år siden oprettede FDF Silkeborg Højskole
 LOCATION:Silkeborg Højskole\, Platanvej 12\, 8600 Silkeborg
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Seniorkursus Sletten P27
-DTSTART;VALUE=DATE:20270324
-DTEND;VALUE=DATE:20270329
-DTSTAMP:20261229T205607Z
-UID:38472@35ae5294-5f86-11ee-906c-0242ac19c003
-DESCRIPTION:Hej! Er du klar til at tage på Seniorkursus til påsken? Har 
- du mod på at kaste dig ud i nye oplevelser\, venskaber\, fællesskaber og
-  læring? På Seniorkursus Sletten kan du finde det og meget mere.Til pås
- ken åbner Slettens store fællesskab igen op til nye oplevelser\, lærdom
- \, sjov og magi sammen med flere hundrede FDF’ere - og vi håber at du o
- gså vil være med!På Seniorkursus Sletten bliver du en del af et fælles
- skab\, hvor vi lærer os selv bedre at kende i mødet med andre. Vi finder
-  vores egne styrker og bliver bedre til at håndtere vores udfordringer. V
- i hjælper hinanden\, når noget kan være svært og overvinder vores fæl
- les modgang. Når du træder ind på Sletten - der hvor asfalt bliver til 
- grus - får du lov til at være lige præcis som du er.På kurset står n
- æsten 100 frivillige voksne klar til at skabe en oplevelse som du sent vi
- l glemme. De gør det fordi de ikke kan lade være. Fordi de har noget på
-  hjerte\, som de gerne vil give videre til netop dig. Hver og en af dem h
- ører til i det fællesskab\, som opstår når vi lærer sammen\, bygger v
- idere på hinandens idéer\, skaber noget nyt og mødes i de stunder og tr
- aditioner som mange før os har været en del af. Det fællesskab håber v
- i at du også vil være en del af.Når du har været igennem et kursus på
-  Sletten\, er vi sikre på at du er blevet en bedre udgave af dig selv. At
-  du har fundet ud af noget mere om dig selv og de mennesker omkring dig. A
- t dit ståsted er blevet en lille smule stærkere. Uanset om det er først
- e gang du skal med eller om det er sidste gang du kan være med\, så er v
- i sikre på at Seniorkursus Sletten er noget du godt kan glæde dig til!P
- å vegne af alle medarbejderne på FDF Seniorkursus SlettenMorten Overgaar
- d og Jeppe Sølvberg Strauss (MOJS)KursusledereDu finder kursusindbydelsen
-  her (opdateres) Hjælp vedr. valg af betaler:Faktura til: *kreds*  brug
- es hvis kredsen betaler for dit kursus.Betal nu (med betalingskort) bruges
-  hvis du selv skal betale for dit kursus eller har en specifik aftale med 
- kredsen om at lægge pengene ud.Anden: bruges kun efter aftale med FDFs Fo
- rbundskontor.\n\n
-LOCATION:FDF Friluftscenter Sletten\, Bøgedalsvej 16\, 8680 Ry
-END:VEVENT
-BEGIN:VEVENT
 SUMMARY:Sogneindsamling
 DTSTART;VALUE=DATE:20270314
 DTEND;VALUE=DATE:20270314
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:36700@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:Læs mere her: https://fdf.dk/leder/arrangementer/sogneindsam
  ling/
@@ -490,7 +490,7 @@ BEGIN:VEVENT
 SUMMARY:Landskursus 2027
 DTSTART:20270312T183000Z
 DTEND:20270314T114500Z
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:37959@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:VELKOMMEN TIL FDF LANDSKURSUSI FDF møder børn hver uge voksn
  e med noget på hjerte. Voksne\, der vil dem noget\, som lytter og lærer 
@@ -509,7 +509,7 @@ BEGIN:VEVENT
 SUMMARY:HB-Møde
 DTSTART;VALUE=DATE:20270312
 DTEND;VALUE=DATE:20270314
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:36668@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:Hovedbestyrelsen og Landsdelsledelserne holder deres årlige f
  ællesmøde på Det Ny Sletten. 
@@ -520,7 +520,7 @@ BEGIN:VEVENT
 SUMMARY:Demokrati-kursus i Bruxelles - Forhåndstilmelding
 DTSTART:20270214T170000Z
 DTEND:20270220T170000Z
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:37410@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:Vi er glade for at kunne åbne forhåndstilmeldingen til en fe
  d tur til Belgien\, hvor vi skal dykke ned i demokratiet i FDF\, i Danmark
@@ -542,7 +542,7 @@ BEGIN:VEVENT
 SUMMARY:HB-møde
 DTSTART;VALUE=DATE:20270129
 DTEND;VALUE=DATE:20270130
-DTSTAMP:20261229T205607Z
+DTSTAMP:20261230T014830Z
 UID:36667@35ae5294-5f86-11ee-906c-0242ac19c003
 DESCRIPTION:FDFs Hovedbestyrelse mødes til ordinært møde. Mødested: ø
  stdanmark. 
