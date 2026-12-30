@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-    <title>FDF Combined Calendar</title>
-    <link rel="alternate" type="application/json+oembed" href="https://cyrano732.github.io/fdf-calendar/oembed.json" title="FDF Combined Calendar">
+    <title>FDF Ørestad Væbner, Seniorvæbner &amp; Senior Combined Calendar</title>
+    <link rel="alternate" type="application/json+oembed" href="https://cyrano732.github.io/fdf-calendar/oembed.json" title="FDF Ørestad Væbner, Seniorvæbner &amp; Senior Combined Calendar">
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -18,7 +18,7 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             background-color: #ffffff;
             color: #1f2937;
-            line-height: 1.5;
+            line-height: 1.45;
             -webkit-font-smoothing: antialiased;
         }
 
@@ -26,6 +26,22 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+        }
+
+        /* Lock Calendar view to the exact embed frame height so users never scroll for the bottom row */
+        body.is-calendar-view {
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        /* Safety fallback for ultra-short landscape windows */
+        @media (max-height: 460px) {
+            body.is-calendar-view {
+                height: auto;
+                min-height: 100vh;
+                overflow-y: auto;
+            }
         }
 
         .hidden {
@@ -38,17 +54,18 @@
             vertical-align: middle;
         }
 
-        .icon-brand { width: 24px; height: 24px; color: #2563eb; }
+        .icon-brand { width: 20px; height: 20px; color: #2563eb; }
         .icon-sm    { width: 14px; height: 14px; }
         .icon-meta  { width: 15px; height: 15px; color: #9ca3af; margin-top: 2px; }
         .icon-error { width: 20px; height: 20px; color: #ef4444; margin-top: 2px; }
         .icon-warn  { width: 18px; height: 18px; color: #d97706; margin-top: 1px; }
-        .icon-xl    { width: 56px; height: 56px; color: #cbd5e1; margin-bottom: 12px; }
+        .icon-xl    { width: 52px; height: 52px; color: #cbd5e1; margin-bottom: 10px; }
 
-        /* Header */
+        /* Combined top bar: Title | Legend filter pills | Last updated | Calendar/List toggle */
         .site-header {
             background: #ffffff;
             border-bottom: 1px solid #e5e7eb;
+            flex-shrink: 0;
             position: sticky;
             top: 0;
             z-index: 10;
@@ -56,20 +73,19 @@
 
         .header-inner {
             width: 100%;
-            max-width: none;
-            margin: 0 auto;
-            padding: 14px 16px;
+            padding: 8px 12px;
             display: flex;
-            flex-direction: column;
+            flex-wrap: wrap;
             align-items: center;
-            justify-content: space-between;
-            gap: 12px;
+            justify-content: center;
+            gap: 6px 12px;
         }
 
-        @media (min-width: 640px) {
+        @media (min-width: 720px) {
             .header-inner {
-                flex-direction: row;
-                padding: 16px 24px;
+                padding: 8px 16px;
+                justify-content: space-between;
+                gap: 6px 12px;
             }
         }
 
@@ -77,54 +93,62 @@
             margin: 0;
             display: flex;
             align-items: center;
-            gap: 10px;
-            font-size: 1.4rem;
+            gap: 7px;
+            font-size: 0.94rem;
             font-weight: 700;
             color: #111827;
+            line-height: 1.25;
+            min-width: 0;
+            text-align: center;
         }
 
-        .controls {
+        @media (min-width: 720px) {
+            .site-title {
+                font-size: 1rem;
+                text-align: left;
+            }
+        }
+
+        /* Interactive filter legend pills inside header */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            align-items: center;
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        @media (min-width: 1024px) {
+            .legend {
+                justify-content: flex-start;
+                margin-left: 6px;
+            }
+        }
+
+        .header-right {
             display: flex;
             align-items: center;
             flex-wrap: wrap;
             justify-content: center;
             gap: 8px;
+            flex-shrink: 0;
         }
 
-        .refresh-btn {
-            appearance: none;
-            background: #ffffff;
-            color: #374151;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            padding: 6px 12px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            font-family: inherit;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-        }
-
-        .refresh-btn:hover {
-            background: #f3f4f6;
-            color: #111827;
-            border-color: #9ca3af;
-        }
-
-        .refresh-btn:disabled {
-            opacity: 0.55;
-            cursor: wait;
+        @media (min-width: 720px) {
+            .header-right {
+                margin-left: auto;
+            }
         }
 
         .status-badge {
-            font-size: 0.8rem;
+            font-size: 0.72rem;
             font-weight: 600;
-            padding: 5px 12px;
+            padding: 4px 10px;
             border-radius: 9999px;
             white-space: nowrap;
+            line-height: 1.25;
         }
 
         .status--info  { background: #dbeafe; color: #1e40af; }
@@ -132,62 +156,15 @@
         .status--warn  { background: #fef3c7; color: #92400e; }
         .status--error { background: #fee2e2; color: #991b1b; }
 
-        /* Main container */
-        .main-container {
-            flex: 1 0 auto;
-            width: 100%;
-            max-width: none;
-            margin: 0 auto;
-            padding: 16px 12px 32px 12px;
-        }
-
-        @media (min-width: 640px) {
-            .main-container {
-                padding: 24px 24px 36px 24px;
-            }
-        }
-
-        /* Toolbar row: legend filter pills + Calendar/List view toggle */
-        .toolbar-row {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            margin-bottom: 22px;
-        }
-
-        @media (min-width: 640px) {
-            .toolbar-row {
-                flex-direction: row;
-                align-items: center;
-            }
-        }
-
-        /* Interactive filter legend pills */
-        .legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-            margin-bottom: 0;
-        }
-
-        @media (min-width: 640px) {
-            .legend {
-                justify-content: flex-start;
-            }
-        }
-
         /* View switcher (Calendar / List) */
         .view-toggle {
             display: inline-flex;
             align-items: center;
             background: #f3f4f6;
             border: 1px solid #e5e7eb;
-            border-radius: 10px;
-            padding: 3px;
-            gap: 3px;
+            border-radius: 8px;
+            padding: 2px;
+            gap: 2px;
             flex-shrink: 0;
         }
 
@@ -197,14 +174,14 @@
             background: transparent;
             color: #4b5563;
             font-family: inherit;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             font-weight: 600;
-            padding: 6px 12px;
-            border-radius: 7px;
+            padding: 4px 10px;
+            border-radius: 6px;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             white-space: nowrap;
             transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
         }
@@ -222,422 +199,17 @@
         .view-btn:focus-visible,
         .cal-nav-btn:focus-visible,
         .cal-today-btn:focus-visible,
-        .cal-cell:focus-visible,
         .cal-chip:focus-visible,
-        .next-event-btn:focus-visible,
+        .cal-chip-more:focus-visible,
+        .cal-mobile-hit:focus-visible,
         .pill:focus-visible,
-        .refresh-btn:focus-visible,
         .retry-btn:focus-visible,
-        .readmore-btn:focus-visible {
+        .readmore-btn:focus-visible,
+        .modal-close-btn:focus-visible,
+        .modal-footer-btn:focus-visible {
             outline: 2px solid #2563eb;
             outline-offset: 2px;
             z-index: 2;
-        }
-
-        /* Calendar month grid view */
-        .calendar-view {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .cal-nav {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            background: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
-            padding: 10px 12px;
-        }
-
-        @media (min-width: 640px) {
-            .cal-nav {
-                padding: 12px 16px;
-            }
-        }
-
-        .cal-nav-left,
-        .cal-nav-right {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
-        }
-
-        .cal-nav-title {
-            margin: 0;
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: #111827;
-            text-align: center;
-            flex: 1 1 auto;
-            min-width: 0;
-        }
-
-        @media (min-width: 640px) {
-            .cal-nav-title {
-                font-size: 1.25rem;
-            }
-        }
-
-        .cal-nav-btn {
-            appearance: none;
-            width: 36px;
-            height: 36px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            background: #ffffff;
-            color: #374151;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        .cal-nav-btn:hover {
-            background: #f3f4f6;
-            border-color: #9ca3af;
-            color: #111827;
-        }
-
-        .cal-today-btn {
-            appearance: none;
-            height: 36px;
-            padding: 0 12px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            background: #ffffff;
-            color: #374151;
-            font-family: inherit;
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        .cal-today-btn:hover {
-            background: #f3f4f6;
-            border-color: #9ca3af;
-            color: #111827;
-        }
-
-        .cal-filter-notice {
-            background: #f9fafb;
-            border: 1px dashed #cbd5e1;
-            border-radius: 10px;
-            padding: 10px 14px;
-            font-size: 0.85rem;
-            color: #4b5563;
-            text-align: center;
-        }
-
-        .cal-grid-wrap {
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
-            overflow: hidden;
-            background: #e5e7eb;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-        }
-
-        .cal-weekdays,
-        .cal-days {
-            display: grid;
-            grid-template-columns: repeat(7, minmax(0, 1fr));
-            gap: 1px;
-        }
-
-        .cal-weekdays {
-            background: #e5e7eb;
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        .cal-weekday {
-            background: #f9fafb;
-            padding: 9px 4px;
-            text-align: center;
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: #6b7280;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-
-        .wd-full  { display: none; }
-        .wd-short { display: inline; }
-
-        @media (min-width: 480px) {
-            .wd-full  { display: inline; }
-            .wd-short { display: none; }
-        }
-
-        .cal-cell {
-            appearance: none;
-            border: none;
-            margin: 0;
-            background: #ffffff;
-            color: #1f2937;
-            font-family: inherit;
-            text-align: left;
-            padding: 6px 4px;
-            min-height: 54px;
-            min-width: 0;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            cursor: pointer;
-            position: relative;
-            transition: background-color 0.14s ease;
-        }
-
-        @media (min-width: 720px) {
-            .cal-cell {
-                padding: 8px;
-                min-height: 112px;
-                align-items: stretch;
-                gap: 5px;
-            }
-        }
-
-        .cal-cell:hover {
-            background: #f8fafc;
-        }
-
-        .cal-cell.is-outside {
-            background: #f9fafb;
-            color: #9ca3af;
-        }
-
-        .cal-cell.is-outside:hover {
-            background: #f3f4f6;
-        }
-
-        .cal-cell.is-selected {
-            background: #eff6ff;
-            box-shadow: inset 0 0 0 2px #2563eb;
-            z-index: 1;
-        }
-
-        .cal-day-head {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-        }
-
-        @media (min-width: 720px) {
-            .cal-day-head {
-                justify-content: flex-end;
-            }
-        }
-
-        .cal-day-num {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 26px;
-            height: 26px;
-            padding: 0 5px;
-            border-radius: 9999px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            line-height: 1;
-        }
-
-        .cal-cell.is-today .cal-day-num {
-            background: #2563eb;
-            color: #ffffff;
-            font-weight: 700;
-        }
-
-        /* Mobile indicator dots */
-        .cal-dots {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-wrap: nowrap;
-            gap: 3px;
-            min-height: 10px;
-        }
-
-        .cal-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-
-        .cal-dot--blue    { background: #3b82f6; }
-        .cal-dot--emerald { background: #10b981; }
-        .cal-dot--red     { background: #ef4444; }
-        .cal-dot.is-past  { opacity: 0.45; }
-
-        .cal-dot-more {
-            font-size: 0.62rem;
-            font-weight: 700;
-            color: #6b7280;
-            line-height: 1;
-        }
-
-        /* Desktop event chips inside day cells */
-        .cal-chips {
-            display: none;
-            flex-direction: column;
-            gap: 3px;
-            width: 100%;
-            min-width: 0;
-        }
-
-        @media (min-width: 720px) {
-            .cal-dots  { display: none; }
-            .cal-chips { display: flex; }
-        }
-
-        .cal-chip {
-            appearance: none;
-            border: 1px solid transparent;
-            border-left-width: 3px;
-            border-radius: 5px;
-            padding: 2px 5px;
-            font-family: inherit;
-            font-size: 0.7rem;
-            font-weight: 600;
-            line-height: 1.3;
-            text-align: left;
-            width: 100%;
-            min-width: 0;
-            max-width: 100%;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            cursor: pointer;
-            transition: opacity 0.14s ease, filter 0.14s ease;
-        }
-
-        .cal-chip:hover {
-            filter: brightness(0.95);
-        }
-
-        .cal-chip--blue {
-            background: #dbeafe;
-            color: #1e40af;
-            border-color: #bfdbfe;
-            border-left-color: #3b82f6;
-        }
-
-        .cal-chip--emerald {
-            background: #d1fae5;
-            color: #065f46;
-            border-color: #a7f3d0;
-            border-left-color: #10b981;
-        }
-
-        .cal-chip--red {
-            background: #fee2e2;
-            color: #991b1b;
-            border-color: #fecaca;
-            border-left-color: #ef4444;
-        }
-
-        .cal-chip.is-past,
-        .cal-cell.is-outside .cal-chip {
-            opacity: 0.58;
-        }
-
-        .cal-chip-time {
-            font-variant-numeric: tabular-nums;
-            margin-right: 3px;
-            opacity: 0.9;
-        }
-
-        .cal-chip-more {
-            font-size: 0.68rem;
-            font-weight: 600;
-            color: #4b5563;
-            padding: 1px 4px;
-            line-height: 1.2;
-        }
-
-        /* Selected day details panel beneath calendar grid */
-        .day-detail {
-            background: #f9fafb;
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
-            padding: 16px;
-        }
-
-        @media (min-width: 640px) {
-            .day-detail {
-                padding: 20px;
-            }
-        }
-
-        .day-detail-header {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 14px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        .day-detail-title {
-            margin: 0;
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: #111827;
-        }
-
-        .day-detail-count {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: #4b5563;
-            background: #e5e7eb;
-            padding: 3px 10px;
-            border-radius: 9999px;
-            white-space: nowrap;
-        }
-
-        .day-detail-events {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .day-detail-empty {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 10px;
-            color: #6b7280;
-            font-size: 0.9rem;
-            padding: 4px 0;
-        }
-
-        .next-event-btn {
-            appearance: none;
-            background: #ffffff;
-            color: #1d4ed8;
-            border: 1px solid #bfdbfe;
-            border-radius: 8px;
-            padding: 7px 12px;
-            font-family: inherit;
-            font-size: 0.8rem;
-            font-weight: 600;
-            cursor: pointer;
-            text-align: left;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        .next-event-btn:hover {
-            background: #eff6ff;
-            border-color: #93c5fd;
         }
 
         /* Legend pills */
@@ -645,18 +217,19 @@
             appearance: none;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 6px 14px;
+            gap: 6px;
+            padding: 4px 10px;
             border-radius: 9999px;
-            font-size: 0.78rem;
+            font-size: 0.72rem;
             font-weight: 600;
             font-family: inherit;
             line-height: 1.25;
             border: 1px solid transparent;
             cursor: pointer;
             user-select: none;
-            transition: all 0.18s ease;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            white-space: nowrap;
+            transition: all 0.16s ease;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
         }
 
         .pill:hover {
@@ -664,8 +237,8 @@
         }
 
         .pill-dot {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
             flex-shrink: 0;
         }
@@ -702,18 +275,600 @@
         .pill.is-inactive .pill-dot { background: #9ca3af; }
         .pill.is-inactive:hover { opacity: 0.9; }
 
+        /* Main container */
+        .main-container {
+            flex: 1 0 auto;
+            width: 100%;
+            padding: 16px 12px 32px 12px;
+        }
+
+        @media (min-width: 640px) {
+            .main-container {
+                padding: 20px 20px 32px 20px;
+            }
+        }
+
+        body.is-calendar-view .main-container {
+            flex: 1 1 0;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 10px 10px 8px 10px;
+        }
+
+        @media (min-width: 720px) {
+            body.is-calendar-view .main-container {
+                padding: 10px 16px 10px 16px;
+            }
+        }
+
+        /* Calendar month grid view — fills remaining frame height exactly */
+        .calendar-view {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1 1 0;
+            min-height: 0;
+        }
+
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 6px 10px;
+            flex-shrink: 0;
+        }
+
+        .cal-nav-left,
+        .cal-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .cal-nav-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #111827;
+            text-align: center;
+            flex: 1 1 auto;
+            min-width: 0;
+            text-transform: capitalize;
+        }
+
+        @media (min-width: 640px) {
+            .cal-nav-title {
+                font-size: 1.12rem;
+            }
+        }
+
+        .cal-nav-btn {
+            appearance: none;
+            width: 30px;
+            height: 30px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            background: #ffffff;
+            color: #374151;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .cal-nav-btn:hover {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+            color: #111827;
+        }
+
+        .cal-today-btn {
+            appearance: none;
+            height: 30px;
+            padding: 0 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            background: #ffffff;
+            color: #374151;
+            font-family: inherit;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .cal-today-btn:hover {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+            color: #111827;
+        }
+
+        .cal-filter-notice {
+            background: #f9fafb;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            color: #4b5563;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .cal-grid-wrap {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 0;
+            min-height: 0;
+        }
+
+        .cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 1px;
+            background: #e5e7eb;
+            border-bottom: 1px solid #e5e7eb;
+            flex-shrink: 0;
+        }
+
+        .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 1px;
+            flex: 1 1 0;
+            min-height: 0;
+        }
+
+        .cal-weekday {
+            background: #f9fafb;
+            padding: 6px 4px;
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .wd-full  { display: none; }
+        .wd-short { display: inline; }
+
+        @media (min-width: 480px) {
+            .wd-full  { display: inline; }
+            .wd-short { display: none; }
+        }
+
+        .cal-cell {
+            background: #ffffff;
+            color: #1f2937;
+            padding: 4px 3px;
+            min-height: 0;
+            min-width: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            position: relative;
+            transition: background-color 0.14s ease;
+        }
+
+        .cal-cell.has-events {
+            cursor: pointer;
+        }
+
+        .cal-cell.has-events:hover {
+            background: #f8fafc;
+        }
+
+        @media (min-width: 720px) {
+            .cal-cell {
+                padding: 5px 6px;
+                align-items: stretch;
+                gap: 3px;
+            }
+        }
+
+        .cal-cell.is-outside {
+            background: #f9fafb;
+            color: #9ca3af;
+        }
+
+        .cal-cell.is-outside.has-events:hover {
+            background: #f3f4f6;
+        }
+
+        .cal-cell.is-today {
+            background: #f8fbff;
+        }
+
+        .cal-day-head {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 720px) {
+            .cal-day-head {
+                justify-content: flex-end;
+            }
+        }
+
+        .cal-day-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 4px;
+            border-radius: 9999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        .cal-cell.is-today .cal-day-num {
+            background: #2563eb;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        /* Full-cell accessible tap overlay used on mobile screens only */
+        .cal-mobile-hit {
+            appearance: none;
+            position: absolute;
+            inset: 0;
+            border: none;
+            background: transparent;
+            padding: 0;
+            margin: 0;
+            cursor: pointer;
+            z-index: 1;
+        }
+
+        @media (min-width: 720px) {
+            .cal-mobile-hit {
+                display: none;
+            }
+        }
+
+        /* Mobile indicator dots */
+        .cal-dots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 3px;
+            max-width: 100%;
+            padding: 0 2px;
+        }
+
+        .cal-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .cal-dot--blue    { background: #3b82f6; }
+        .cal-dot--emerald { background: #10b981; }
+        .cal-dot--red     { background: #ef4444; }
+        .cal-dot.is-past  { opacity: 0.4; }
+
+        .cal-dot-more {
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: #6b7280;
+            line-height: 1;
+        }
+
+        /* Desktop event chips inside fixed-height day cells */
+        .cal-chips {
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+            width: 100%;
+            min-width: 0;
+            flex: 1 1 0;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        @media (min-width: 720px) {
+            .cal-dots  { display: none; }
+            .cal-chips { display: flex; }
+        }
+
+        .cal-chip {
+            appearance: none;
+            border: 1px solid transparent;
+            border-left-width: 3px;
+            border-radius: 4px;
+            padding: 2px 5px;
+            font-family: inherit;
+            font-size: 0.7rem;
+            font-weight: 600;
+            line-height: 1.25;
+            text-align: left;
+            width: 100%;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: opacity 0.14s ease, filter 0.14s ease;
+        }
+
+        .cal-chip:hover {
+            filter: brightness(0.94);
+        }
+
+        .cal-chip--blue {
+            background: #dbeafe;
+            color: #1e40af;
+            border-color: #bfdbfe;
+            border-left-color: #3b82f6;
+        }
+
+        .cal-chip--emerald {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #a7f3d0;
+            border-left-color: #10b981;
+        }
+
+        .cal-chip--red {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fecaca;
+            border-left-color: #ef4444;
+        }
+
+        .cal-chip.is-past,
+        .cal-cell.is-outside .cal-chip {
+            opacity: 0.58;
+        }
+
+        .cal-chip-time {
+            font-variant-numeric: tabular-nums;
+            margin-right: 3px;
+            opacity: 0.9;
+        }
+
+        .cal-chip-more {
+            appearance: none;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #2563eb;
+            padding: 1px 4px;
+            line-height: 1.2;
+            text-align: left;
+            cursor: pointer;
+            flex-shrink: 0;
+            border-radius: 4px;
+        }
+
+        .cal-chip-more:hover {
+            background: #eff6ff;
+            text-decoration: underline;
+        }
+
+        /* Pop-up Lightframe (Modal) for Event Details */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            animation: fdf-fade-in 0.14s ease-out;
+        }
+
+        @keyframes fdf-fade-in {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        .modal-dialog {
+            background: #ffffff;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 560px;
+            max-height: calc(100vh - 32px);
+            max-height: calc(100dvh - 32px);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.35);
+            border: 1px solid #e5e7eb;
+            border-top: 4px solid #3b82f6;
+            overflow: hidden;
+            animation: fdf-pop-in 0.16s ease-out;
+        }
+
+        .modal-dialog--blue    { border-top-color: #3b82f6; }
+        .modal-dialog--emerald { border-top-color: #10b981; }
+        .modal-dialog--red     { border-top-color: #ef4444; }
+        .modal-dialog--neutral { border-top-color: #2563eb; }
+
+        @keyframes fdf-pop-in {
+            from { opacity: 0; transform: scale(0.97) translateY(6px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 18px 12px 18px;
+            border-bottom: 1px solid #f3f4f6;
+            flex-shrink: 0;
+        }
+
+        .modal-header-main {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .modal-badge-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #111827;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+
+        .modal-subtitle {
+            margin: 3px 0 0 0;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #6b7280;
+        }
+
+        .modal-close-btn {
+            appearance: none;
+            width: 34px;
+            height: 34px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+            color: #4b5563;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+        }
+
+        .modal-close-btn:hover {
+            background: #fee2e2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .modal-body {
+            padding: 16px 18px;
+            overflow-y: auto;
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-meta-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .modal-desc {
+            margin-top: 6px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 0.875rem;
+            color: #374151;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .modal-day-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 18px;
+            border-top: 1px solid #f3f4f6;
+            background: #f9fafb;
+            flex-shrink: 0;
+        }
+
+        .modal-footer-btn {
+            appearance: none;
+            border: 1px solid #d1d5db;
+            background: #ffffff;
+            color: #374151;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.14s ease, border-color 0.14s ease;
+        }
+
+        .modal-footer-btn:hover {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+            color: #111827;
+        }
+
+        .modal-footer-btn--link {
+            border-color: transparent;
+            background: transparent;
+            color: #2563eb;
+            padding: 6px 8px;
+        }
+
+        .modal-footer-btn--link:hover {
+            background: #eff6ff;
+            border-color: transparent;
+            color: #1d4ed8;
+        }
+
         /* Warning banner */
         .warning-banner {
             background: #fffbeb;
             border-left: 4px solid #f59e0b;
             border-radius: 8px;
-            padding: 14px 16px;
-            margin-bottom: 20px;
+            padding: 10px 14px;
+            margin-bottom: 10px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
             color: #92400e;
-            font-size: 0.875rem;
+            font-size: 0.82rem;
+            flex-shrink: 0;
         }
 
         @media (min-width: 640px) {
@@ -735,9 +890,9 @@
             background: transparent;
             color: #78350f;
             border: 1px solid #fbbf24;
-            border-radius: 8px;
-            padding: 5px 12px;
-            font-size: 0.78rem;
+            border-radius: 7px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
             font-weight: 600;
             font-family: inherit;
             cursor: pointer;
@@ -757,18 +912,19 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 64px 16px;
+            padding: 48px 16px;
             text-align: center;
+            flex: 1 1 auto;
         }
 
         .spinner {
-            width: 40px;
-            height: 40px;
+            width: 38px;
+            height: 38px;
             border: 4px solid #e5e7eb;
             border-top-color: #3b82f6;
             border-radius: 50%;
             animation: fdf-spin 0.9s linear infinite;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         @keyframes fdf-spin {
@@ -777,7 +933,7 @@
 
         .loading-text {
             margin: 0;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: 500;
             color: #6b7280;
         }
@@ -791,7 +947,7 @@
             border-left: 4px solid #ef4444;
             border-radius: 8px;
             padding: 14px 16px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .error-title {
@@ -812,12 +968,13 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 64px 16px;
+            padding: 56px 16px;
             text-align: center;
+            flex: 1 1 auto;
         }
 
         .empty-title {
-            font-size: 1.1rem;
+            font-size: 1.08rem;
             font-weight: 600;
             color: #111827;
             margin: 0 0 4px 0;
@@ -829,19 +986,19 @@
             color: #6b7280;
         }
 
-        /* Events list */
+        /* Events list (scrollable view) */
         .events-list {
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 16px;
         }
 
         .month-heading {
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             font-weight: 700;
             color: #374151;
-            margin: 18px 0 2px 0;
-            padding-bottom: 8px;
+            margin: 16px 0 2px 0;
+            padding-bottom: 6px;
             border-bottom: 1px solid #d1d5db;
             text-transform: capitalize;
         }
@@ -861,12 +1018,17 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
         }
 
         .event-card:hover {
             transform: translateY(-2px);
             box-shadow: 0 10px 16px -4px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+        }
+
+        .modal-day-list .event-card:hover {
+            transform: none;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
         }
 
         .card--blue    { border-left-color: #3b82f6; }
@@ -879,24 +1041,24 @@
 
         .date-box {
             background: #f9fafb;
-            padding: 12px 16px;
+            padding: 10px 14px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
             border-bottom: 1px solid #f3f4f6;
         }
 
         @media (min-width: 720px) {
             .date-box {
-                width: 124px;
+                width: 112px;
                 flex-shrink: 0;
                 flex-direction: column;
                 justify-content: center;
                 border-bottom: none;
                 border-right: 1px solid #f3f4f6;
                 text-align: center;
-                padding: 16px 12px;
+                padding: 14px 10px;
                 gap: 0;
             }
         }
@@ -916,7 +1078,7 @@
         }
 
         .date-month {
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             font-weight: 700;
             color: #ef4444;
             text-transform: uppercase;
@@ -924,19 +1086,19 @@
         }
 
         .date-day {
-            font-size: 1.55rem;
+            font-size: 1.45rem;
             font-weight: 700;
             color: #1f2937;
             line-height: 1.1;
         }
 
         @media (min-width: 720px) {
-            .date-day { font-size: 1.9rem; }
+            .date-day { font-size: 1.75rem; }
         }
 
         .date-weekday {
             display: none;
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             color: #6b7280;
             text-transform: uppercase;
             letter-spacing: 0.03em;
@@ -966,26 +1128,22 @@
         }
 
         .event-body {
-            padding: 16px;
+            padding: 14px 16px;
             flex: 1 1 auto;
             min-width: 0;
-        }
-
-        @media (min-width: 720px) {
-            .event-body { padding: 18px 20px; }
         }
 
         .body-top {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            gap: 12px;
+            gap: 10px;
             margin-bottom: 6px;
         }
 
         .event-title {
             margin: 0;
-            font-size: 1.08rem;
+            font-size: 1.05rem;
             font-weight: 700;
             color: #111827;
             line-height: 1.3;
@@ -998,7 +1156,7 @@
             gap: 8px;
             font-size: 0.875rem;
             color: #4b5563;
-            margin-bottom: 6px;
+            margin-bottom: 5px;
             overflow-wrap: anywhere;
         }
 
@@ -1008,7 +1166,7 @@
         }
 
         .event-desc {
-            margin-top: 10px;
+            margin-top: 8px;
             background: #f9fafb;
             border: 1px solid #f3f4f6;
             border-radius: 8px;
@@ -1036,19 +1194,19 @@
 
         .readmore-btn:hover { text-decoration: underline; }
 
-        /* Footer */
+        /* Compact footer */
         .site-footer {
             background: #ffffff;
             border-top: 1px solid #e5e7eb;
-            margin-top: auto;
-            padding: 18px 16px;
+            flex-shrink: 0;
+            padding: 6px 12px;
             text-align: center;
-            font-size: 0.8rem;
+            font-size: 0.72rem;
             color: #6b7280;
         }
     </style>
 </head>
-<body>
+<body class="is-calendar-view">
 
     <header class="site-header">
         <div class="header-inner">
@@ -1059,48 +1217,40 @@
                     <line x1="8" y1="2" x2="8" y2="6"></line>
                     <line x1="3" y1="10" x2="21" y2="10"></line>
                 </svg>
-                <span>FDF Calendar</span>
+                <span>FDF Ørestad Væbner, Seniorvæbner &amp; Senior Combined Calendar</span>
             </h1>
-            <div class="controls">
-                <button type="button" id="refresh-btn" class="refresh-btn" aria-label="Refresh calendars">
-                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
-                        <path d="M21 3v5h-5"></path>
-                    </svg>
-                    <span>Refresh</span>
-                </button>
-                <div id="status-badge" class="status-badge status--info">Initializing...</div>
+
+            <div id="legend-container" class="legend" aria-label="Filter calendars"></div>
+
+            <div class="header-right">
+                <div id="status-badge" class="status-badge status--info">Loading...</div>
+                <div class="view-toggle" role="group" aria-label="Display mode">
+                    <button type="button" id="view-btn-calendar" class="view-btn is-active" aria-pressed="true">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        <span>Calendar</span>
+                    </button>
+                    <button type="button" id="view-btn-list" class="view-btn" aria-pressed="false">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <circle cx="4" cy="6" r="1"></circle>
+                            <circle cx="4" cy="12" r="1"></circle>
+                            <circle cx="4" cy="18" r="1"></circle>
+                        </svg>
+                        <span>List</span>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
 
     <main class="main-container">
-        <div class="toolbar-row">
-            <div id="legend-container" class="legend" aria-label="Filter calendars"></div>
-            <div class="view-toggle" role="group" aria-label="Display mode">
-                <button type="button" id="view-btn-calendar" class="view-btn is-active" aria-pressed="true">
-                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                    </svg>
-                    <span>Calendar</span>
-                </button>
-                <button type="button" id="view-btn-list" class="view-btn" aria-pressed="false">
-                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <line x1="8" y1="6" x2="21" y2="6"></line>
-                        <line x1="8" y1="12" x2="21" y2="12"></line>
-                        <line x1="8" y1="18" x2="21" y2="18"></line>
-                        <circle cx="4" cy="6" r="1"></circle>
-                        <circle cx="4" cy="12" r="1"></circle>
-                        <circle cx="4" cy="18" r="1"></circle>
-                    </svg>
-                    <span>List</span>
-                </button>
-            </div>
-        </div>
-
         <div id="warning-banner" class="warning-banner hidden"></div>
 
         <div id="loading-state" class="loading-state">
@@ -1139,8 +1289,32 @@
     </main>
 
     <footer class="site-footer">
-        Combined calendar from FDF Ørestad Væbner &amp; Seniorvæbner, FDF Ørestad, and FDF Danmark.
+        Combined calendar from FDF Ørestad Væbner, Seniorvæbner &amp; Senior, FDF Ørestad, and FDF Danmark.
     </footer>
+
+    <!-- Pop-up lightframe modal for event details -->
+    <div id="event-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+        <div id="event-modal-dialog" class="modal-dialog modal-dialog--neutral">
+            <div class="modal-header">
+                <div id="event-modal-header-main" class="modal-header-main">
+                    <div id="event-modal-badge-row" class="modal-badge-row"></div>
+                    <h2 id="event-modal-title" class="modal-title"></h2>
+                    <p id="event-modal-subtitle" class="modal-subtitle hidden"></p>
+                </div>
+                <button type="button" id="event-modal-close" class="modal-close-btn" aria-label="Close event details">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div id="event-modal-body" class="modal-body"></div>
+            <div id="event-modal-footer" class="modal-footer">
+                <div id="event-modal-footer-left"></div>
+                <button type="button" id="event-modal-done" class="modal-footer-btn">Close</button>
+            </div>
+        </div>
+    </div>
 
     <script>
         (function () {
@@ -1148,9 +1322,9 @@
             // Keeping feeds on the same origin ensures adblockers never block them and
             // your private Google Calendar URL stays hidden inside GitHub Repository Secrets.
             const CALENDARS = [
-                { id: 'vaebner', name: 'Væbner & Seniorvæbner', theme: 'blue',    file: './data/vaebner.ics' },
-                { id: 'orestad', name: 'FDF Ørestad',           theme: 'emerald', file: './data/orestad.ics' },
-                { id: 'danmark', name: 'FDF Danmark',           theme: 'red',     file: './data/danmark.ics' }
+                { id: 'vaebner', name: 'Væbner, Seniorvæbner, Senior', theme: 'blue',    file: './data/vaebner.ics' },
+                { id: 'orestad', name: 'FDF Ørestad',                  theme: 'emerald', file: './data/orestad.ics' },
+                { id: 'danmark', name: 'FDF Danmark',                  theme: 'red',     file: './data/danmark.ics' }
             ];
             const UPDATED_META_FILE = './data/updated.json';
 
@@ -1168,21 +1342,42 @@
             const emptyState      = document.getElementById('empty-state');
             const emptyTitle      = document.getElementById('empty-title');
             const emptyDesc       = document.getElementById('empty-desc');
-            const refreshBtn      = document.getElementById('refresh-btn');
             const viewBtnCal      = document.getElementById('view-btn-calendar');
             const viewBtnList     = document.getElementById('view-btn-list');
             const calendarView    = document.getElementById('calendar-view');
+
+            const modalBackdrop   = document.getElementById('event-modal');
+            const modalDialog     = document.getElementById('event-modal-dialog');
+            const modalBadgeRow   = document.getElementById('event-modal-badge-row');
+            const modalTitle      = document.getElementById('event-modal-title');
+            const modalSubtitle   = document.getElementById('event-modal-subtitle');
+            const modalBody       = document.getElementById('event-modal-body');
+            const modalFooterLeft = document.getElementById('event-modal-footer-left');
+            const modalCloseBtn   = document.getElementById('event-modal-close');
+            const modalDoneBtn    = document.getElementById('event-modal-done');
 
             const initialToday = new Date();
             let allEvents = [];
             let currentView = 'calendar';
             let calViewYear = initialToday.getFullYear();
             let calViewMonth = initialToday.getMonth();
-            let selectedDateKey = toDateKey(initialToday);
+            let currentDayMap = new Map();
+            let lastFocusedEl = null;
+            let gridResizeObserver = null;
+            let chipFitRaf = null;
             const activeCalendarIds = new Set(CALENDARS.map(function (c) { return c.id; }));
 
-            refreshBtn.addEventListener('click', function () {
-                loadCalendars(true);
+            const DATE_FMT_SHORT = new Intl.DateTimeFormat('en-DK', {
+                weekday: 'short', month: 'short', day: 'numeric'
+            });
+            const DATE_FMT_FULL = new Intl.DateTimeFormat('en-DK', {
+                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+            });
+            const TIME_FMT = new Intl.DateTimeFormat('en-DK', {
+                hour: '2-digit', minute: '2-digit', hour12: false
+            });
+            const MONTH_TITLE_FMT = new Intl.DateTimeFormat('en-DK', {
+                month: 'long', year: 'numeric'
             });
 
             viewBtnCal.addEventListener('click', function () {
@@ -1193,9 +1388,33 @@
                 setView('list');
             });
 
+            modalCloseBtn.addEventListener('click', closeModal);
+            modalDoneBtn.addEventListener('click', closeModal);
+            modalBackdrop.addEventListener('click', function (e) {
+                if (e.target === modalBackdrop) {
+                    closeModal();
+                }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !modalBackdrop.classList.contains('hidden')) {
+                    closeModal();
+                }
+            });
+
+            window.addEventListener('resize', scheduleFitCalendarChips);
+
             function setStatus(text, type) {
                 statusBadge.textContent = text;
                 statusBadge.className = 'status-badge status--' + type;
+            }
+
+            function formatLastUpdated(d) {
+                const dd  = String(d.getDate()).padStart(2, '0');
+                const mm  = String(d.getMonth() + 1).padStart(2, '0');
+                const yy  = String(d.getFullYear()).slice(-2);
+                const hh  = String(d.getHours()).padStart(2, '0');
+                const min = String(d.getMinutes()).padStart(2, '0');
+                return 'Last updated on ' + dd + '/' + mm + '/' + yy + ' ' + hh + '.' + min;
             }
 
             function renderLegend() {
@@ -1247,14 +1466,29 @@
 
             function setView(view) {
                 if (currentView === view) return;
+                closeModal();
                 currentView = view;
                 const isCal = view === 'calendar';
+                document.body.classList.toggle('is-calendar-view', isCal);
                 viewBtnCal.classList.toggle('is-active', isCal);
                 viewBtnCal.setAttribute('aria-pressed', isCal ? 'true' : 'false');
                 viewBtnList.classList.toggle('is-active', !isCal);
                 viewBtnList.setAttribute('aria-pressed', !isCal ? 'true' : 'false');
+
+                if (!isCal) {
+                    disconnectGridObserver();
+                    window.scrollTo(0, 0);
+                }
+
                 if (loadingState.classList.contains('hidden') && errorState.classList.contains('hidden')) {
                     filterAndRenderEvents();
+                }
+            }
+
+            function disconnectGridObserver() {
+                if (gridResizeObserver) {
+                    gridResizeObserver.disconnect();
+                    gridResizeObserver = null;
                 }
             }
 
@@ -1282,8 +1516,7 @@
                 emptyState.classList.add('hidden');
                 errorState.classList.add('hidden');
                 warningBanner.classList.add('hidden');
-                refreshBtn.disabled = true;
-                setStatus(forceRefresh ? 'Refreshing...' : 'Loading...', 'info');
+                setStatus('Loading...', 'info');
 
                 const cacheBuster = forceRefresh ? Date.now() : '';
                 let successCount = 0;
@@ -1349,8 +1582,6 @@
                         return acc.concat(list);
                     }, []);
 
-                    // Keep full parsed list so Calendar view can display earlier days in the month.
-                    // List view filters to upcoming events inside filterAndRenderEvents().
                     combined.sort(function (a, b) {
                         return a.startDate - b.startDate;
                     });
@@ -1359,16 +1590,9 @@
                     filterAndRenderEvents();
 
                     if (failedNames.length > 0) {
-                        setStatus('Partial Update', 'warn');
+                        setStatus('Partial update', 'warn');
                     } else if (lastSynced) {
-                        const isToday = isSameCalendarDay(lastSynced, new Date());
-                        const timeFmt = new Intl.DateTimeFormat('en-DK', {
-                            hour: '2-digit', minute: '2-digit', hour12: false
-                        });
-                        const label = isToday
-                            ? 'Synced ' + timeFmt.format(lastSynced)
-                            : 'Synced ' + new Intl.DateTimeFormat('en-DK', { day: 'numeric', month: 'short' }).format(lastSynced);
-                        setStatus(label, 'ok');
+                        setStatus(formatLastUpdated(lastSynced), 'ok');
                     } else {
                         setStatus('Loaded', 'ok');
                     }
@@ -1378,9 +1602,7 @@
                     eventsContainer.classList.add('hidden');
                     errorMessage.textContent = err.message;
                     errorState.classList.remove('hidden');
-                    setStatus('Not Synced', 'error');
-                } finally {
-                    refreshBtn.disabled = false;
+                    setStatus('Not synced', 'error');
                 }
             }
 
@@ -1483,20 +1705,11 @@
                 const shifted = new Date(calViewYear, calViewMonth + delta, 1);
                 calViewYear = shifted.getFullYear();
                 calViewMonth = shifted.getMonth();
-
-                const today = new Date();
-                const sel = parseDateKey(selectedDateKey);
-                if (sel.getFullYear() !== calViewYear || sel.getMonth() !== calViewMonth) {
-                    if (today.getFullYear() === calViewYear && today.getMonth() === calViewMonth) {
-                        selectedDateKey = toDateKey(today);
-                    } else {
-                        selectedDateKey = toDateKey(shifted);
-                    }
-                }
                 filterAndRenderEvents();
             }
 
             function renderCalendarView(activeEvents) {
+                disconnectGridObserver();
                 loadingState.classList.add('hidden');
                 eventsContainer.classList.add('hidden');
                 emptyState.classList.add('hidden');
@@ -1506,27 +1719,15 @@
                 const todayStart = startOfLocalDay(new Date());
                 const todayKey = toDateKey(todayStart);
 
-                const dateFmt = new Intl.DateTimeFormat('en-DK', {
-                    weekday: 'short', month: 'short', day: 'numeric'
-                });
-                const timeFmt = new Intl.DateTimeFormat('en-DK', {
-                    hour: '2-digit', minute: '2-digit', hour12: false
-                });
-                const monthTitleFmt = new Intl.DateTimeFormat('en-DK', {
-                    month: 'long', year: 'numeric'
-                });
-                const fullDayFmt = new Intl.DateTimeFormat('en-DK', {
-                    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-                });
-
                 const firstOfMonth = new Date(calViewYear, calViewMonth, 1);
                 const leadDays = (firstOfMonth.getDay() + 6) % 7; // Monday-first offset
                 const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-                const totalCells = Math.ceil((leadDays + daysInMonth) / 7) * 7;
+                const weekRows = Math.ceil((leadDays + daysInMonth) / 7);
+                const totalCells = weekRows * 7;
                 const gridStart = new Date(calViewYear, calViewMonth, 1 - leadDays);
                 const gridEnd = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + totalCells - 1);
 
-                const dayMap = buildDayEventMap(activeEvents, gridStart, gridEnd);
+                currentDayMap = buildDayEventMap(activeEvents, gridStart, gridEnd);
 
                 // Month navigation bar
                 const nav = document.createElement('div');
@@ -1547,7 +1748,7 @@
 
                 const titleEl = document.createElement('h2');
                 titleEl.className = 'cal-nav-title';
-                titleEl.textContent = monthTitleFmt.format(firstOfMonth);
+                titleEl.textContent = MONTH_TITLE_FMT.format(firstOfMonth);
 
                 const navRight = document.createElement('div');
                 navRight.className = 'cal-nav-right';
@@ -1560,7 +1761,6 @@
                     const now = startOfLocalDay(new Date());
                     calViewYear = now.getFullYear();
                     calViewMonth = now.getMonth();
-                    selectedDateKey = toDateKey(now);
                     filterAndRenderEvents();
                 });
 
@@ -1608,32 +1808,21 @@
 
                 const daysGrid = document.createElement('div');
                 daysGrid.className = 'cal-days';
-
-                const detailPanel = document.createElement('section');
-                detailPanel.className = 'day-detail';
-                detailPanel.setAttribute('aria-live', 'polite');
-
-                const maxChipsDesktop = 3;
+                daysGrid.style.gridTemplateRows = 'repeat(' + weekRows + ', minmax(0, 1fr))';
 
                 for (let i = 0; i < totalCells; i++) {
                     const cellDate = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
                     const cellKey = toDateKey(cellDate);
                     const isOutside = cellDate.getMonth() !== calViewMonth;
                     const isToday = cellKey === todayKey;
-                    const isSelected = cellKey === selectedDateKey;
-                    const dayEvents = dayMap.get(cellKey) || [];
+                    const dayEvents = currentDayMap.get(cellKey) || [];
 
-                    const cellBtn = document.createElement('button');
-                    cellBtn.type = 'button';
-                    cellBtn.className = 'cal-cell' +
+                    const cellEl = document.createElement('div');
+                    cellEl.className = 'cal-cell' +
                         (isOutside ? ' is-outside' : '') +
                         (isToday ? ' is-today' : '') +
-                        (isSelected ? ' is-selected' : '');
-                    cellBtn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-                    cellBtn.setAttribute(
-                        'aria-label',
-                        fullDayFmt.format(cellDate) + ', ' + dayEvents.length + (dayEvents.length === 1 ? ' event' : ' events')
-                    );
+                        (dayEvents.length > 0 ? ' has-events' : '');
+                    cellEl.dataset.dateKey = cellKey;
 
                     const dayHead = document.createElement('div');
                     dayHead.className = 'cal-day-head';
@@ -1641,61 +1830,65 @@
                     numSpan.className = 'cal-day-num';
                     numSpan.textContent = String(cellDate.getDate());
                     dayHead.appendChild(numSpan);
-                    cellBtn.appendChild(dayHead);
+                    cellEl.appendChild(dayHead);
+
+                    if (dayEvents.length > 0) {
+                        // Mobile full-cell accessible tap target
+                        const mobileHit = document.createElement('button');
+                        mobileHit.type = 'button';
+                        mobileHit.className = 'cal-mobile-hit';
+                        mobileHit.setAttribute(
+                            'aria-label',
+                            DATE_FMT_FULL.format(cellDate) + ', ' + dayEvents.length + (dayEvents.length === 1 ? ' event' : ' events')
+                        );
+                        mobileHit.addEventListener('click', function (e) {
+                            e.stopPropagation();
+                            if (dayEvents.length === 1) {
+                                openEventModal(dayEvents[0], cellKey, mobileHit);
+                            } else {
+                                openDayModal(cellKey, mobileHit);
+                            }
+                        });
+                        cellEl.appendChild(mobileHit);
+
+                        // Clicking empty area of a non-empty cell on desktop opens the event / day modal
+                        cellEl.addEventListener('click', function () {
+                            if (dayEvents.length === 1) {
+                                openEventModal(dayEvents[0], cellKey, cellEl);
+                            } else {
+                                openDayModal(cellKey, cellEl);
+                            }
+                        });
+                    }
 
                     // Mobile colored dots
                     const dotsRow = document.createElement('div');
                     dotsRow.className = 'cal-dots';
                     dotsRow.setAttribute('aria-hidden', 'true');
-                    dayEvents.slice(0, 3).forEach(function (ev) {
+                    dayEvents.slice(0, 4).forEach(function (ev) {
                         const dot = document.createElement('span');
                         dot.className = 'cal-dot cal-dot--' + ev.calendar.theme + (isUpcomingEvent(ev, todayStart) ? '' : ' is-past');
                         dotsRow.appendChild(dot);
                     });
-                    if (dayEvents.length > 3) {
+                    if (dayEvents.length > 4) {
                         const plus = document.createElement('span');
                         plus.className = 'cal-dot-more';
-                        plus.textContent = '+' + (dayEvents.length - 3);
+                        plus.textContent = '+' + (dayEvents.length - 4);
                         dotsRow.appendChild(plus);
                     }
-                    cellBtn.appendChild(dotsRow);
+                    cellEl.appendChild(dotsRow);
 
-                    // Desktop event chips
+                    // Desktop event chips container (count fitted dynamically to cell height)
                     const chipsCol = document.createElement('div');
                     chipsCol.className = 'cal-chips';
-                    dayEvents.slice(0, maxChipsDesktop).forEach(function (ev) {
-                        const chip = document.createElement('span');
-                        const pastClass = isUpcomingEvent(ev, todayStart) ? '' : ' is-past';
-                        chip.className = 'cal-chip cal-chip--' + ev.calendar.theme + pastClass;
-                        chip.title = ev.title + ' (' + ev.calendar.name + ')';
-
-                        if (!ev.isAllDay && isSameCalendarDay(ev.startDate, cellDate)) {
-                            const timeEl = document.createElement('span');
-                            timeEl.className = 'cal-chip-time';
-                            timeEl.textContent = timeFmt.format(ev.startDate);
-                            chip.appendChild(timeEl);
-                        }
-                        chip.appendChild(document.createTextNode(ev.title));
-                        chipsCol.appendChild(chip);
-                    });
-                    if (dayEvents.length > maxChipsDesktop) {
-                        const more = document.createElement('span');
-                        more.className = 'cal-chip-more';
-                        more.textContent = '+' + (dayEvents.length - maxChipsDesktop) + ' more';
-                        chipsCol.appendChild(more);
+                    if (dayEvents.length > 0) {
+                        const defaultShow = weekRows >= 6 ? 2 : 3;
+                        chipsCol.dataset.shownCount = String(Math.min(dayEvents.length, defaultShow));
+                        populateCellChips(chipsCol, dayEvents, cellKey, defaultShow, todayStart);
                     }
-                    cellBtn.appendChild(chipsCol);
+                    cellEl.appendChild(chipsCol);
 
-                    cellBtn.addEventListener('click', function () {
-                        selectedDateKey = cellKey;
-                        if (isOutside) {
-                            calViewYear = cellDate.getFullYear();
-                            calViewMonth = cellDate.getMonth();
-                        }
-                        filterAndRenderEvents();
-                    });
-
-                    daysGrid.appendChild(cellBtn);
+                    daysGrid.appendChild(cellEl);
                 }
 
                 gridWrap.appendChild(daysGrid);
@@ -1722,72 +1915,236 @@
 
                 calendarView.appendChild(gridWrap);
 
-                // Selected day event details panel
-                const selectedDate = parseDateKey(selectedDateKey);
-                let selectedEvents = dayMap.get(selectedDateKey);
-                if (!selectedEvents) {
-                    selectedEvents = activeEvents.filter(function (ev) {
-                        const span = getEventSpanDays(ev);
-                        return span.startDay <= selectedDate && span.endDay >= selectedDate;
-                    });
+                // Observe grid size so event chips automatically fit 4/5/6-row months without clipping
+                if (typeof ResizeObserver !== 'undefined') {
+                    gridResizeObserver = new ResizeObserver(scheduleFitCalendarChips);
+                    gridResizeObserver.observe(gridWrap);
                 }
-
-                const detailHeader = document.createElement('div');
-                detailHeader.className = 'day-detail-header';
-
-                const detailTitle = document.createElement('h3');
-                detailTitle.className = 'day-detail-title';
-                detailTitle.textContent = fullDayFmt.format(selectedDate);
-
-                const detailCount = document.createElement('span');
-                detailCount.className = 'day-detail-count';
-                detailCount.textContent = selectedEvents.length + (selectedEvents.length === 1 ? ' event' : ' events');
-
-                detailHeader.appendChild(detailTitle);
-                detailHeader.appendChild(detailCount);
-                detailPanel.appendChild(detailHeader);
-
-                if (selectedEvents.length > 0) {
-                    const listWrap = document.createElement('div');
-                    listWrap.className = 'day-detail-events';
-                    selectedEvents.forEach(function (ev) {
-                        listWrap.appendChild(createEventCard(ev, dateFmt, timeFmt));
-                    });
-                    detailPanel.appendChild(listWrap);
-                } else {
-                    const emptyBox = document.createElement('div');
-                    emptyBox.className = 'day-detail-empty';
-                    const emptyMsg = document.createElement('span');
-                    emptyMsg.textContent = activeCalendarIds.size === 0
-                        ? 'Click a calendar pill above to re-enable events.'
-                        : 'No events scheduled for this day.';
-                    emptyBox.appendChild(emptyMsg);
-
-                    // Offer a one-click jump to the next event after the selected day
-                    const nextEv = activeEvents.find(function (ev) {
-                        return getEventSpanDays(ev).startDay > selectedDate;
-                    });
-                    if (nextEv) {
-                        const jumpBtn = document.createElement('button');
-                        jumpBtn.type = 'button';
-                        jumpBtn.className = 'next-event-btn';
-                        jumpBtn.textContent = 'Next event: ' + dateFmt.format(nextEv.startDate) + ' – ' + nextEv.title + ' →';
-                        jumpBtn.addEventListener('click', function () {
-                            const targetDay = startOfLocalDay(nextEv.startDate);
-                            calViewYear = targetDay.getFullYear();
-                            calViewMonth = targetDay.getMonth();
-                            selectedDateKey = toDateKey(targetDay);
-                            filterAndRenderEvents();
-                        });
-                        emptyBox.appendChild(jumpBtn);
-                    }
-
-                    detailPanel.appendChild(emptyBox);
-                }
-
-                calendarView.appendChild(detailPanel);
+                scheduleFitCalendarChips();
             }
 
+            function populateCellChips(chipsCol, dayEvents, cellKey, maxShow, todayStart) {
+                const cellDate = parseDateKey(cellKey);
+                chipsCol.innerHTML = '';
+
+                if (maxShow <= 0) {
+                    const countBtn = document.createElement('button');
+                    countBtn.type = 'button';
+                    countBtn.className = 'cal-chip-more';
+                    countBtn.textContent = dayEvents.length + (dayEvents.length === 1 ? ' event' : ' events');
+                    countBtn.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        openDayModal(cellKey, countBtn);
+                    });
+                    chipsCol.appendChild(countBtn);
+                    return;
+                }
+
+                const visibleEvents = dayEvents.length > maxShow
+                    ? dayEvents.slice(0, maxShow)
+                    : dayEvents;
+
+                visibleEvents.forEach(function (ev) {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    const pastClass = isUpcomingEvent(ev, todayStart) ? '' : ' is-past';
+                    chip.className = 'cal-chip cal-chip--' + ev.calendar.theme + pastClass;
+                    chip.title = ev.title + ' (' + ev.calendar.name + ')';
+
+                    if (!ev.isAllDay && isSameCalendarDay(ev.startDate, cellDate)) {
+                        const timeEl = document.createElement('span');
+                        timeEl.className = 'cal-chip-time';
+                        timeEl.textContent = TIME_FMT.format(ev.startDate);
+                        chip.appendChild(timeEl);
+                    }
+                    chip.appendChild(document.createTextNode(ev.title));
+                    chip.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        openEventModal(ev, cellKey, chip);
+                    });
+                    chipsCol.appendChild(chip);
+                });
+
+                if (dayEvents.length > visibleEvents.length) {
+                    const remaining = dayEvents.length - visibleEvents.length;
+                    const moreBtn = document.createElement('button');
+                    moreBtn.type = 'button';
+                    moreBtn.className = 'cal-chip-more';
+                    moreBtn.textContent = '+' + remaining + ' more';
+                    moreBtn.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        openDayModal(cellKey, moreBtn);
+                    });
+                    chipsCol.appendChild(moreBtn);
+                }
+            }
+
+            function scheduleFitCalendarChips() {
+                if (currentView !== 'calendar') return;
+                if (chipFitRaf !== null) {
+                    cancelAnimationFrame(chipFitRaf);
+                }
+                chipFitRaf = requestAnimationFrame(function () {
+                    chipFitRaf = null;
+                    fitCalendarChips();
+                });
+            }
+
+            function fitCalendarChips() {
+                if (currentView !== 'calendar' || window.innerWidth < 720) return;
+                const todayStart = startOfLocalDay(new Date());
+                const cells = calendarView.querySelectorAll('.cal-cell.has-events');
+
+                cells.forEach(function (cell) {
+                    const cellKey = cell.dataset.dateKey;
+                    const dayEvents = currentDayMap.get(cellKey) || [];
+                    if (dayEvents.length === 0) return;
+
+                    const chipsCol = cell.querySelector('.cal-chips');
+                    const head = cell.querySelector('.cal-day-head');
+                    if (!chipsCol || !head) return;
+
+                    const style = window.getComputedStyle(cell);
+                    const padV = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+                    const gapV = parseFloat(style.rowGap || style.gap) || 3;
+                    const availH = cell.clientHeight - padV - head.offsetHeight - gapV;
+
+                    // Single chip ~20px tall + 2px gap = 22px; "+X more" button ~17px
+                    const chipSlot = 22;
+                    const moreH = 18;
+                    let maxShow;
+
+                    if (availH < 18) {
+                        maxShow = 0;
+                    } else if (dayEvents.length * chipSlot - 2 <= availH) {
+                        maxShow = dayEvents.length;
+                    } else {
+                        maxShow = Math.max(0, Math.floor((availH - moreH) / chipSlot));
+                    }
+
+                    const showKey = String(maxShow);
+                    if (chipsCol.dataset.shownCount === showKey) return;
+                    chipsCol.dataset.shownCount = showKey;
+                    populateCellChips(chipsCol, dayEvents, cellKey, maxShow, todayStart);
+                });
+            }
+
+            /* Pop-up Lightframe Modal */
+            function openEventModal(ev, dayKey, triggerEl) {
+                lastFocusedEl = triggerEl || document.activeElement;
+                modalDialog.className = 'modal-dialog modal-dialog--' + ev.calendar.theme;
+
+                modalBadgeRow.innerHTML = '';
+                const badge = document.createElement('span');
+                badge.className = 'badge theme-' + ev.calendar.theme;
+                badge.textContent = ev.calendar.name;
+                modalBadgeRow.appendChild(badge);
+
+                modalTitle.textContent = ev.title;
+                modalSubtitle.classList.add('hidden');
+                modalSubtitle.textContent = '';
+
+                modalBody.innerHTML = '';
+                const metaList = document.createElement('div');
+                metaList.className = 'modal-meta-list';
+
+                const dateLabel = formatModalDateTime(ev);
+                const timeRow = document.createElement('div');
+                timeRow.className = 'meta-row meta-row--time';
+                timeRow.innerHTML = ICON_CLOCK + '<span>' + escapeHTML(dateLabel) + '</span>';
+                metaList.appendChild(timeRow);
+
+                if (ev.location) {
+                    const locRow = document.createElement('div');
+                    locRow.className = 'meta-row';
+                    locRow.innerHTML = ICON_PIN + '<span>' + escapeHTML(ev.location) + '</span>';
+                    metaList.appendChild(locRow);
+                }
+
+                modalBody.appendChild(metaList);
+
+                if (ev.description) {
+                    const descEl = document.createElement('div');
+                    descEl.className = 'modal-desc';
+                    descEl.textContent = ev.description;
+                    modalBody.appendChild(descEl);
+                }
+
+                modalFooterLeft.innerHTML = '';
+                const dayEvents = dayKey ? (currentDayMap.get(dayKey) || []) : [];
+                if (dayEvents.length > 1) {
+                    const viewAllBtn = document.createElement('button');
+                    viewAllBtn.type = 'button';
+                    viewAllBtn.className = 'modal-footer-btn modal-footer-btn--link';
+                    viewAllBtn.textContent = 'View all ' + dayEvents.length + ' events on this day';
+                    viewAllBtn.addEventListener('click', function () {
+                        openDayModal(dayKey, lastFocusedEl);
+                    });
+                    modalFooterLeft.appendChild(viewAllBtn);
+                }
+
+                modalBackdrop.classList.remove('hidden');
+                modalBody.scrollTop = 0;
+                modalCloseBtn.focus();
+            }
+
+            function openDayModal(dayKey, triggerEl) {
+                const dayEvents = currentDayMap.get(dayKey) || [];
+                if (dayEvents.length === 0) return;
+
+                lastFocusedEl = triggerEl || document.activeElement;
+                const dayDate = parseDateKey(dayKey);
+
+                modalDialog.className = 'modal-dialog modal-dialog--neutral';
+                modalBadgeRow.innerHTML = '';
+                modalTitle.textContent = DATE_FMT_FULL.format(dayDate);
+                modalSubtitle.textContent = dayEvents.length + (dayEvents.length === 1 ? ' event' : ' events');
+                modalSubtitle.classList.remove('hidden');
+
+                modalBody.innerHTML = '';
+                const listWrap = document.createElement('div');
+                listWrap.className = 'modal-day-list';
+                dayEvents.forEach(function (ev) {
+                    listWrap.appendChild(createEventCard(ev, DATE_FMT_SHORT, TIME_FMT, true));
+                });
+                modalBody.appendChild(listWrap);
+
+                modalFooterLeft.innerHTML = '';
+                modalBackdrop.classList.remove('hidden');
+                modalBody.scrollTop = 0;
+                modalCloseBtn.focus();
+            }
+
+            function closeModal() {
+                if (modalBackdrop.classList.contains('hidden')) return;
+                modalBackdrop.classList.add('hidden');
+                modalBody.innerHTML = '';
+                modalFooterLeft.innerHTML = '';
+                if (lastFocusedEl && typeof lastFocusedEl.focus === 'function' && document.body.contains(lastFocusedEl)) {
+                    lastFocusedEl.focus();
+                }
+                lastFocusedEl = null;
+            }
+
+            function formatModalDateTime(ev) {
+                if (ev.isAllDay) {
+                    const endDisplay = new Date(ev.endDate);
+                    endDisplay.setDate(endDisplay.getDate() - 1);
+                    if (!isSameCalendarDay(ev.startDate, endDisplay) && endDisplay > ev.startDate) {
+                        return DATE_FMT_FULL.format(ev.startDate) + ' – ' + DATE_FMT_FULL.format(endDisplay) + ' (All Day)';
+                    }
+                    return DATE_FMT_FULL.format(ev.startDate) + ' · All Day';
+                }
+
+                if (!isSameCalendarDay(ev.startDate, ev.endDate) && ev.endDate > ev.startDate) {
+                    return DATE_FMT_SHORT.format(ev.startDate) + ', ' + TIME_FMT.format(ev.startDate) +
+                        ' – ' + DATE_FMT_SHORT.format(ev.endDate) + ', ' + TIME_FMT.format(ev.endDate);
+                }
+
+                return DATE_FMT_FULL.format(ev.startDate) + ' · ' + TIME_FMT.format(ev.startDate) + ' – ' + TIME_FMT.format(ev.endDate);
+            }
+
+            /* Scrollable List View */
             function renderEvents(events) {
                 loadingState.classList.add('hidden');
                 calendarView.classList.add('hidden');
@@ -1809,13 +2166,6 @@
                 eventsContainer.classList.remove('hidden');
                 eventsContainer.innerHTML = '';
 
-                const dateFmt = new Intl.DateTimeFormat('en-DK', {
-                    weekday: 'short', month: 'short', day: 'numeric'
-                });
-                const timeFmt = new Intl.DateTimeFormat('en-DK', {
-                    hour: '2-digit', minute: '2-digit', hour12: false
-                });
-
                 let currentMonthYear = '';
 
                 events.forEach(function (ev) {
@@ -1831,11 +2181,11 @@
                         eventsContainer.appendChild(heading);
                     }
 
-                    eventsContainer.appendChild(createEventCard(ev, dateFmt, timeFmt));
+                    eventsContainer.appendChild(createEventCard(ev, DATE_FMT_SHORT, TIME_FMT, false));
                 });
             }
 
-            function createEventCard(ev, dateFmt, timeFmt) {
+            function createEventCard(ev, dateFmt, timeFmt, expandFullDesc) {
                 const timeString = formatEventTime(ev, dateFmt, timeFmt);
 
                 const card = document.createElement('div');
@@ -1892,7 +2242,7 @@
                     const descBox = document.createElement('div');
                     descBox.className = 'event-desc';
 
-                    if (ev.description.length > 150) {
+                    if (!expandFullDesc && ev.description.length > 150) {
                         const truncated = ev.description.substring(0, 150) + '...';
                         let expanded = false;
 

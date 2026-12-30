@@ -3,8 +3,8 @@
   "type": "rich",
   "provider_name": "FDF Calendar",
   "provider_url": "https://cyrano732.github.io/fdf-calendar/",
-  "title": "FDF Combined Calendar",
+  "title": "FDF Ørestad Væbner, Seniorvæbner & Senior Combined Calendar",
   "width": 1200,
-  "height": 4000,
-  "html": "<iframe src=\"https://cyrano732.github.io/fdf-calendar/\" width=\"100%\" height=\"4000\" frameborder=\"0\" scrolling=\"yes\" title=\"FDF Combined Calendar\"></iframe>"
+  "height": 850,
+  "html": "<iframe src=\"https://cyrano732.github.io/fdf-calendar/\" width=\"100%\" height=\"850\" frameborder=\"0\" scrolling=\"yes\" title=\"FDF Ørestad Væbner, Seniorvæbner &amp; Senior Combined Calendar\"></iframe>"
 }
