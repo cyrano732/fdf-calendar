@@ -61,7 +61,7 @@
         .icon-warn  { width: 18px; height: 18px; color: #d97706; margin-top: 1px; }
         .icon-xl    { width: 52px; height: 52px; color: #cbd5e1; margin-bottom: 10px; }
 
-        /* Combined top bar: Title | Legend filter pills | Last updated | Calendar/List toggle */
+        /* Combined top bar: Title | Legend filter pills | Calendar/List toggle */
         .site-header {
             background: #ffffff;
             border-bottom: 1px solid #e5e7eb;
@@ -143,12 +143,14 @@
         }
 
         .status-badge {
-            font-size: 0.72rem;
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.7rem;
             font-weight: 600;
-            padding: 4px 10px;
+            padding: 2px 9px;
             border-radius: 9999px;
             white-space: nowrap;
-            line-height: 1.25;
+            line-height: 1.3;
         }
 
         .status--info  { background: #dbeafe; color: #1e40af; }
@@ -1200,6 +1202,11 @@
             border-top: 1px solid #e5e7eb;
             flex-shrink: 0;
             padding: 6px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 4px 10px;
             text-align: center;
             font-size: 0.72rem;
             color: #6b7280;
@@ -1223,7 +1230,6 @@
             <div id="legend-container" class="legend" aria-label="Filter calendars"></div>
 
             <div class="header-right">
-                <div id="status-badge" class="status-badge status--info">Loading...</div>
                 <div class="view-toggle" role="group" aria-label="Display mode">
                     <button type="button" id="view-btn-calendar" class="view-btn is-active" aria-pressed="true">
                         <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1289,7 +1295,8 @@
     </main>
 
     <footer class="site-footer">
-        Combined calendar from FDF Ørestad Væbner, Seniorvæbner &amp; Senior, FDF Ørestad, and FDF Danmark.
+        <span>Combined calendar from FDF Ørestad Væbner, Seniorvæbner &amp; Senior, FDF Ørestad, and FDF Danmark.</span>
+        <span id="status-badge" class="status-badge status--info">Loading...</span>
     </footer>
 
     <!-- Pop-up lightframe modal for event details -->
